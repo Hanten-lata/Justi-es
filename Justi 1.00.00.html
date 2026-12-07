@@ -1,0 +1,3982 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Justi 1.00.00</title>
+  <style>
+    /* Grundlegende Design-Tokens: Standardmäßig dunkles Thema und Akzent #9c4665 */
+    :root {
+      --bg-app: #191417;
+      --bg-card: #231c20;
+      --bg-elev: #2d2429;
+      --text-main: #efe8eb;
+      --text-muted: #aea0a6;
+      --border-soft: rgba(239, 232, 235, 0.14);
+      --accent: #9c4665;
+      --accent-soft: rgba(156, 70, 101, 0.2);
+      --accent-text: #ffffff;
+      --radius: 16px;
+      --reader-font: Georgia, 'Times New Roman', serif;
+      --reader-size: 18px;
+      --reader-lh: 1.52;
+      --reader-pad: 13px;
+      --reader-para-gap: 0.52em;
+      --reader-align: left;
+      --reader-paper-bg: var(--bg-card);
+      --reader-paper-fg: var(--text-main);
+      --ui-weight: 400;
+    }
+
+    body[data-theme="paper"] {
+      --bg-app: #f7f4ee;
+      --bg-card: #fdfbf7;
+      --bg-elev: #efeae0;
+      --text-main: #231f1a;
+      --text-muted: #70675c;
+      --border-soft: rgba(112, 103, 92, 0.18);
+    }
+
+    body[data-theme="snow"] {
+      --bg-app: #f5f7fa;
+      --bg-card: #ffffff;
+      --bg-elev: #edf1f6;
+      --text-main: #1d232b;
+      --text-muted: #616d7c;
+      --border-soft: rgba(29, 35, 43, 0.14);
+    }
+
+    body[data-theme="dark"] {
+      --bg-app: #191417;
+      --bg-card: #231c20;
+      --bg-elev: #2d2429;
+      --text-main: #efe8eb;
+      --text-muted: #aea0a6;
+      --border-soft: rgba(239, 232, 235, 0.14);
+    }
+
+    body[data-theme="warm-night"] {
+      --bg-app: #1e1916;
+      --bg-card: #28211d;
+      --bg-elev: #342a24;
+      --text-main: #f0e8df;
+      --text-muted: #b9a99a;
+      --border-soft: rgba(240, 232, 223, 0.14);
+    }
+
+    body[data-theme="oled"] {
+      --bg-app: #0a090a;
+      --bg-card: #141113;
+      --bg-elev: #1d181b;
+      --text-main: #efe8eb;
+      --text-muted: #9f9298;
+      --border-soft: rgba(239, 232, 235, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 0 82px 0;
+      background: var(--bg-app);
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-weight: var(--ui-weight);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Obere Navigationsleiste */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-soft);
+      width: 100%;
+    }
+
+    .menu-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      flex: 0 0 auto;
+      padding: 0;
+      border-radius: calc(var(--radius) * 0.65);
+      border: 1px solid var(--border-soft);
+      background: var(--bg-elev);
+      color: var(--accent);
+      cursor: pointer;
+    }
+
+    .menu-sq-glyph {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      width: 15px;
+      height: 15px;
+      border: 1.5px solid currentColor;
+      border-radius: 4px;
+      padding: 2px 3px;
+    }
+
+    .menu-sq-glyph::before {
+      content: "";
+      display: block;
+      width: 2px;
+      height: 100%;
+      border-radius: 2px;
+      background: currentColor;
+    }
+
+    .topbar-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: left;
+      letter-spacing: -0.01em;
+      min-width: 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 32px;
+      padding: 6px 10px;
+      border-radius: calc(var(--radius) * 0.68);
+      border: 1px solid var(--border-soft);
+      background: var(--bg-elev);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.15;
+      font-family: inherit;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+      max-width: 100%;
+    }
+
+    .btn:active {
+      opacity: 0.85;
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .btn-soft-accent {
+      background: var(--accent-soft);
+      border-color: rgba(156, 70, 101, 0.35);
+      color: var(--text-main);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 28px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: var(--bg-elev);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.15;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      flex: 0 0 auto;
+    }
+
+    .pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    /* Einzeilige Kopfzeile in Wiederholung: "spanisch | deutsch" und "Karten | Liste" */
+    .rev-top-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      flex-wrap: nowrap;
+      width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .rev-top-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .rev-group-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      flex-wrap: nowrap;
+      flex: 0 0 auto;
+    }
+
+    .rev-group-sep {
+      color: var(--text-muted);
+      font-size: 11px;
+      padding: 0 1px;
+      flex: 0 0 auto;
+      user-select: none;
+    }
+
+    .rev-top-strip .pill {
+      min-height: 25px;
+      padding: 2px 7px;
+      font-size: 11px;
+      line-height: 1.1;
+    }
+
+    .book-card-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .book-card-secondary-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .tag-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 24px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border-soft);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .level-badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 22px;
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(156, 70, 101, 0.38);
+      color: var(--text-main);
+      font-size: 11px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .container {
+      padding: 10px 12px;
+      max-width: 820px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 10px;
+      width: 100%;
+    }
+
+    textarea, input[type="text"], input[type="search"], select {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: calc(var(--radius) * 0.65);
+      border: 1px solid var(--border-soft);
+      background: var(--bg-elev);
+      color: var(--text-main);
+      font-size: 14px;
+      font-weight: 400;
+      font-family: inherit;
+      min-width: 0;
+    }
+
+    .tr-lang-select {
+      font-weight: 500;
+      font-size: 13px;
+      min-height: 36px;
+      padding: 7px 8px;
+    }
+
+    #tr-input {
+      width: 100%;
+      min-height: 78px;
+      resize: vertical;
+      font-weight: 400;
+      font-size: 15.5px;
+      line-height: 1.45;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--border-soft);
+      border-radius: 0;
+      padding: 6px 2px 10px;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    #tr-input:focus {
+      border-bottom-color: var(--accent);
+    }
+
+    #tr-input::placeholder {
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .tr-input-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 9px;
+      flex-wrap: wrap;
+    }
+
+    .tr-result-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .tr-action-strip {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 11px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .tr-action-strip .btn {
+      width: 100%;
+      min-height: 33px;
+      padding: 6px 8px;
+      font-size: 11.5px;
+    }
+
+    .tr-headword-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tr-main-output {
+      font-size: 17.5px;
+      font-weight: 400;
+      line-height: 1.42;
+      color: var(--text-main);
+      word-break: break-word;
+      white-space: pre-line;
+      min-width: 0;
+    }
+
+    .tr-ipa-inline {
+      font-size: 12.5px;
+      font-weight: 400;
+      color: var(--accent);
+      word-break: break-word;
+    }
+
+    .tr-slash-banner {
+      margin-top: 10px;
+      padding: 8px 11px;
+      border-radius: calc(var(--radius) * 0.72);
+      background: var(--accent-soft);
+      color: var(--text-main);
+      font-size: 12.5px;
+      font-weight: 400;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .alt-list-box {
+      margin-top: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .alt-option-card {
+      padding: 9px 11px;
+      border-radius: calc(var(--radius) * 0.72);
+      background: var(--bg-elev);
+      border: 1px solid var(--border-soft);
+      cursor: pointer;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .alt-option-card.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .alt-option-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .alt-option-word {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-main);
+      word-break: break-word;
+    }
+
+    .alt-option-ipa {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--accent);
+    }
+
+    .alt-option-gender {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--accent);
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      flex: 0 0 auto;
+    }
+
+    .alt-option-meaning {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--text-muted);
+      margin-top: 3px;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .recent-chip {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 7px 11px;
+      border-radius: calc(var(--radius) * 0.65);
+      border: 1px solid var(--border-soft);
+      background: var(--bg-elev);
+      color: var(--text-main);
+      font-size: 12.5px;
+      font-weight: 400;
+      margin-bottom: 6px;
+      cursor: pointer;
+      word-break: break-word;
+    }
+
+    .recent-chip:last-child {
+      margin-bottom: 0;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .scroll-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .scroll-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .word-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 10px 11px;
+      margin-bottom: 8px;
+      width: 100%;
+    }
+
+    .word-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .word-card-main {
+      min-width: 0;
+      flex: 1 1 150px;
+      overflow-wrap: break-word;
+    }
+
+    .word-card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      flex: 0 0 auto;
+    }
+
+    .word-card-actions .btn {
+      min-height: 29px;
+      padding: 4px 8px;
+      font-size: 11.5px;
+    }
+
+    .book-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .book-cover-box {
+      width: 58px;
+      height: 82px;
+      border-radius: 10px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border-soft);
+      object-fit: cover;
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 5px;
+      font-size: 10.5px;
+      line-height: 1.25;
+      color: var(--text-muted);
+    }
+
+    .progress-track {
+      height: 3px;
+      width: 100%;
+      border-radius: 999px;
+      background: var(--bg-elev);
+      overflow: hidden;
+      margin: 5px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width 0.2s ease;
+    }
+
+    .reader-top-panel {
+      padding: 7px 9px;
+      margin-bottom: 6px;
+    }
+
+    .reader-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: nowrap;
+      min-width: 0;
+    }
+
+    .reader-title-cluster {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex: 1 1 auto;
+      overflow: hidden;
+    }
+
+    .reader-book-title-text {
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .reader-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex: 0 0 auto;
+    }
+
+    .reader-top-actions .btn {
+      min-height: 27px;
+      padding: 4px 7px;
+      font-size: 11px;
+    }
+
+    .reader-controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: nowrap;
+      padding-top: 2px;
+      min-width: 0;
+    }
+
+    #reader-chapter-select {
+      width: auto;
+      min-width: 0;
+      max-width: 138px;
+      padding: 4px 6px;
+      font-size: 11px;
+      min-height: 27px;
+      flex: 0 1 138px;
+    }
+
+    .reader-mode-tools {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex: 0 0 auto;
+    }
+
+    .reader-mode-tools .pill,
+    .reader-mode-tools .btn {
+      min-height: 27px;
+      padding: 3px 7px;
+      font-size: 11px;
+    }
+
+    .reader-page-card {
+      background: var(--reader-paper-bg);
+      color: var(--reader-paper-fg);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: var(--reader-pad);
+      margin-bottom: 6px;
+      overflow: hidden;
+      width: 100%;
+    }
+
+    .reader-chapter-title {
+      font-family: var(--reader-font);
+      font-size: calc(var(--reader-size) * 1.06);
+      font-weight: 500;
+      color: var(--accent);
+      margin: 14px 0 8px 0;
+      line-height: 1.26;
+    }
+
+    .reader-chapter-title:first-child {
+      margin-top: 0;
+    }
+
+    .reader-box {
+      font-family: var(--reader-font);
+      font-size: var(--reader-size);
+      line-height: var(--reader-lh);
+      text-align: var(--reader-align);
+      font-weight: 400;
+      overflow-wrap: break-word;
+      word-break: normal;
+      hyphens: auto;
+      -webkit-hyphens: auto;
+      touch-action: pan-y pinch-zoom;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .reader-box p {
+      margin: 0 0 var(--reader-para-gap) 0;
+    }
+
+    .reader-box p:last-child {
+      margin-bottom: 0;
+    }
+
+    .reader-settings-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 11px;
+      margin-bottom: 6px;
+    }
+
+    #reader-pager-bar {
+      padding: 5px 8px;
+      margin-bottom: 0;
+    }
+
+    .pager-row {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .pager-row .btn {
+      min-height: 30px;
+      padding: 5px 9px;
+      font-size: 11.5px;
+    }
+
+    .flashcard {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 20px 16px;
+      text-align: center;
+      cursor: pointer;
+      min-height: 175px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 12px;
+      width: 100%;
+    }
+
+    /* Exakt 4 Buttons in einer Zeile für Wiederholung */
+    .rev-controls-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      align-items: stretch;
+      width: 100%;
+    }
+
+    .rev-controls-row .btn {
+      width: 100%;
+      min-height: 36px;
+      padding: 6px 4px;
+      font-size: 11.5px;
+    }
+
+    /* Untere Insel mit genau 3 Tabs: Bibliothek | Übersetzer | Wiederholung */
+    .bottom-island {
+      position: fixed;
+      left: 10px;
+      right: 10px;
+      bottom: 8px;
+      z-index: 50;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: center;
+      gap: 4px;
+      padding: 5px;
+      border-radius: 20px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+    }
+
+    .island-tab {
+      width: 100%;
+      min-width: 0;
+      min-height: 33px;
+      padding: 6px 4px;
+      border-radius: 14px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .island-tab.active {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    #selection-bar {
+      position: fixed;
+      left: 10px;
+      right: 10px;
+      bottom: 64px;
+      z-index: 75;
+      display: none;
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      max-height: 55vh;
+      overflow-y: auto;
+    }
+
+    #selection-bar.open {
+      display: block;
+    }
+
+    #history-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: var(--bg-app);
+      display: none;
+      flex-direction: column;
+      padding: 12px;
+      overflow-y: auto;
+    }
+
+    #history-modal.open {
+      display: flex;
+    }
+
+    .picker-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .picker-modal.open {
+      display: flex;
+    }
+
+    .picker-modal-card {
+      width: 100%;
+      max-width: 340px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+    }
+
+    .drawer-backdrop.open {
+      display: block;
+    }
+
+    .menu-drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      z-index: 90;
+      width: min(345px, 88vw);
+      background: var(--bg-card);
+      color: var(--text-main);
+      border-right: 1px solid var(--border-soft);
+      padding: 14px 12px 36px;
+      overflow-y: auto;
+      transform: translateX(-100%);
+      transition: transform 0.2s ease;
+    }
+
+    .menu-drawer.open {
+      transform: translateX(0);
+    }
+
+    .sec-label {
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin: 13px 0 6px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    @media (min-width: 400px) {
+      .grid-4 {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    .theme-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 31px;
+      padding: 6px 8px;
+      border-radius: calc(var(--radius) * 0.7);
+      border: 1px solid var(--border-soft);
+      background: var(--bg-elev);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 500;
+      text-align: center;
+      cursor: pointer;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .theme-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .swatches {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      flex: 0 0 auto;
+    }
+
+    .swatch.active {
+      border-color: var(--text-main);
+      transform: scale(1.08);
+    }
+
+    .version-footer-box {
+      margin-top: 16px;
+      padding: 12px;
+      border-radius: var(--radius);
+      background: var(--bg-elev);
+      border: 1px solid var(--border-soft);
+    }
+
+    #toast-bar {
+      position: fixed;
+      left: 50%;
+      top: 48px;
+      transform: translateX(-50%);
+      z-index: 120;
+      background: var(--accent);
+      color: var(--accent-text);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      display: none;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    #toast-bar.show {
+      display: block;
+    }
+  </style>
+</head>
+<body data-theme="dark" data-active-tab="Bibliothek">
+  <!-- Obere Leiste -->
+  <header class="topbar">
+    <button id="open-menu-btn" class="menu-icon-btn" type="button" aria-label="Menü und Gestaltung">
+      <span class="menu-sq-glyph" aria-hidden="true"></span>
+    </button>
+    <h1 id="screen-title" class="topbar-title">Bibliothek</h1>
+    <div id="topbar-actions" class="row"></div>
+  </header>
+
+  <div id="toast-bar"></div>
+  <div id="drawer-backdrop" class="drawer-backdrop"></div>
+
+  <!-- Verlauf der Übersetzungen -->
+  <div id="history-modal" role="dialog" aria-modal="true">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+      <span style="font-size:15.5px;font-weight:500;">Übersetzungsverlauf</span>
+      <div class="row">
+        <button id="clear-history-btn" class="btn" type="button">Leeren</button>
+        <button id="close-history-btn" class="btn btn-accent" type="button">Schließen</button>
+      </div>
+    </div>
+    <div id="history-date-pills" class="scroll-row" style="margin-bottom:10px;"></div>
+    <div id="tr-history-list"></div>
+  </div>
+
+  <!-- Über die App und Aktualisierung über HTML / APK -->
+  <div id="about-version-modal" class="picker-modal" role="dialog" aria-modal="true">
+    <div class="picker-modal-card" style="max-width:380px;">
+      <div style="font-size:15.5px;font-weight:500;margin-bottom:6px;">Justi 1.00.00 · Version &amp; Update</div>
+      <div id="about-version-details" style="font-size:12.5px;color:var(--text-muted);line-height:1.45;margin-bottom:10px;"></div>
+      <div style="background:var(--bg-elev);border:1px solid var(--border-soft);border-radius:12px;padding:10px;font-size:12px;line-height:1.45;margin-bottom:12px;">
+        <span style="font-weight:500;">Justi 1.00.00 (Deutsch → Spanisch, nur Online-Übersetzung):</span><br/>
+        • Bücher automatisch auf Spanisch (Español)<br/>
+        • Drei Novellen mit identischer Handlung in 5 Kapiteln (A1, A2, B1) + Muttersprachler-Erzählung<br/>
+        • Mehrere Bedeutungen &amp; Nuancen bei Übersetzungen + gespiegelte Karten (Spanisch ↔ Deutsch)
+      </div>
+      <div class="grid-2" style="margin-bottom:7px;">
+        <button id="about-update-html-btn" class="btn btn-accent" type="button">.html aktualisieren</button>
+        <button id="about-update-apk-btn" class="btn" type="button">.apk aktualisieren</button>
+      </div>
+      <button id="close-about-version-btn" class="btn" style="width:100%;" type="button">Schließen</button>
+    </div>
+  </div>
+
+  <!-- Buch bearbeiten (inklusive Cover, Sprache fest auf Spanisch) -->
+  <div id="edit-book-modal" class="picker-modal" role="dialog" aria-modal="true">
+    <div class="picker-modal-card" style="max-width:385px;max-height:88vh;overflow-y:auto;">
+      <div style="font-size:15px;font-weight:500;margin-bottom:10px;">Buch bearbeiten (Spanisch)</div>
+      <input id="edit-book-title-input" type="text" placeholder="Buchtitel" style="margin-bottom:8px;" />
+      <input id="edit-book-author-input" type="text" placeholder="Autor" style="margin-bottom:8px;" />
+      <input id="edit-book-pairing-input" type="text" placeholder="Figuren / Paarung" style="margin-bottom:8px;" />
+      <input id="edit-book-tags-input" type="text" placeholder="Tags durch Komma getrennt" style="margin-bottom:8px;" />
+      <textarea id="edit-book-desc-input" placeholder="Beschreibung..." style="min-height:72px;resize:vertical;margin-bottom:10px;font-size:13px;"></textarea>
+
+      <div style="background:var(--bg-elev);border:1px solid var(--border-soft);border-radius:12px;padding:10px;margin-bottom:12px;">
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">Buchcover</div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <img id="edit-book-cover-preview" class="book-cover-box" src="" alt="" style="display:none;padding:0;" />
+          <div id="edit-book-cover-placeholder" class="book-cover-box">Kein Cover</div>
+          <div style="display:flex;flex-direction:column;gap:6px;flex:1;">
+            <button id="edit-book-cover-btn" class="btn" style="width:100%;" type="button">Cover wählen</button>
+            <button id="edit-book-cover-clear-btn" class="btn" style="width:100%;" type="button">Cover entfernen</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <button id="save-edit-book-btn" class="btn btn-accent" type="button">Speichern</button>
+        <button id="cancel-edit-book-btn" class="btn" type="button">Abbrechen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Seitenmenü und Gestaltung (ohne KOPFZEILE & TITEL) -->
+  <aside id="menu-drawer" class="menu-drawer" aria-label="Menü und Gestaltung">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:8px;border-bottom:1px solid var(--border-soft);">
+      <span style="font-size:15px;font-weight:500;">Menü &amp; Gestaltung</span>
+      <button id="close-menu-btn" class="btn" type="button">Schließen</button>
+    </div>
+
+    <div class="sec-label">Startbereich beim Öffnen</div>
+    <div class="card" style="padding:10px;margin-bottom:8px;">
+      <div class="grid-3" id="start-tab-group">
+        <button class="theme-chip active" data-start-tab="Bibliothek" type="button">Bibliothek</button>
+        <button class="theme-chip" data-start-tab="Übersetzer" type="button">Übersetzer</button>
+        <button class="theme-chip" data-start-tab="Wiederholung" type="button">Wiederholung</button>
+      </div>
+      <div id="start-tab-hint" style="font-size:11px;color:var(--text-muted);margin-top:6px;">
+        Beim Start öffnet sich zuerst: Bibliothek.
+      </div>
+    </div>
+
+    <div class="sec-label">Daten &amp; Wiederholung</div>
+    <div class="card" style="padding:10px;margin-bottom:8px;">
+      <div id="menu-stats" style="font-size:12px;color:var(--text-muted);margin-bottom:4px;">Karten: 0 · Gelernt: 0 · Nur Online</div>
+      <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">Übersetzung: Nur Online (Deutsch ↔ Spanisch)</div>
+      <div class="grid-2" style="margin-bottom:6px;">
+        <button id="menu-import-rev-btn" class="btn btn-accent" type="button">Karten .md/.csv</button>
+        <button id="menu-export-btn" class="btn" type="button">Exportieren</button>
+      </div>
+      <div class="grid-2" style="margin-bottom:6px;">
+        <button id="menu-import-btn" class="btn" type="button">Importieren</button>
+        <button id="menu-clear-cache-btn" class="btn" type="button">Cache leeren</button>
+      </div>
+      <div class="grid-2">
+        <button id="menu-clear-rev-btn" class="btn" type="button">Wiederholung leeren</button>
+        <button id="menu-reset-demo-btn" class="btn" type="button">Bücher zurücksetzen</button>
+      </div>
+    </div>
+
+    <div class="sec-label">Oberflächenthema</div>
+    <div class="grid-2" id="theme-grid">
+      <button class="theme-chip active" data-theme-val="dark" type="button">Dunkel</button>
+      <button class="theme-chip" data-theme-val="paper" type="button">Papier</button>
+      <button class="theme-chip" data-theme-val="snow" type="button">Schnee</button>
+      <button class="theme-chip" data-theme-val="warm-night" type="button">Warme Nacht</button>
+      <button class="theme-chip" data-theme-val="oled" type="button">OLED Schwarz</button>
+    </div>
+
+    <div class="sec-label">Pastell- &amp; Tiefenakzent</div>
+    <div class="swatches" id="accent-list">
+      <button class="swatch active" data-color="#9c4665" style="background:#9c4665;" type="button"></button>
+      <button class="swatch" data-color="#b86b92" style="background:#b86b92;" type="button"></button>
+      <button class="swatch" data-color="#6b63b5" style="background:#6b63b5;" type="button"></button>
+      <button class="swatch" data-color="#4f749c" style="background:#4f749c;" type="button"></button>
+      <button class="swatch" data-color="#4b7c63" style="background:#4b7c63;" type="button"></button>
+      <button class="swatch" data-color="#9c7a44" style="background:#9c7a44;" type="button"></button>
+      <label class="btn" style="padding:5px 10px;font-size:12px;">
+        Eigene <input id="custom-accent" type="color" value="#9c4665" style="display:none;" />
+      </label>
+    </div>
+
+    <div class="sec-label">Schriftart</div>
+    <select id="font-family-select">
+      <option value="system-ui, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif">Modern (Sans)</option>
+      <option value="Georgia, 'Times New Roman', serif">Georgia (Buchserifen)</option>
+      <option value="'Charter', 'Palatino Linotype', serif">Charter / Palatino</option>
+      <option value="'Literata', 'Liberation Serif', Georgia, serif">Literata / Serif</option>
+      <option value="Verdana, Geneva, sans-serif">Verdana</option>
+    </select>
+
+    <div class="sec-label">Schriftstärke</div>
+    <select id="font-weight-select">
+      <option value="400" selected>Normal (400)</option>
+      <option value="500">Mittel (500)</option>
+      <option value="600">Kräftig (600)</option>
+    </select>
+
+    <div class="sec-label">Eckenradius: <span id="radius-label">16</span> PX</div>
+    <input id="radius-range" type="range" min="4" max="26" step="1" value="16" />
+
+    <div class="sec-label">Stimme &amp; Sprechtempo</div>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <select id="tts-voice-select"><option value="">Standard (nach Sprache)</option></select>
+      <div class="row">
+        <button id="tts-test-btn" class="btn" type="button">Stimme testen</button>
+      </div>
+      <label style="font-size:12px;">Tempo: <span id="tts-rate-label">1.0</span>x
+        <input id="tts-rate-range" type="range" min="0.6" max="1.6" step="0.1" value="1.0" />
+      </label>
+    </div>
+
+    <!-- Version und Update ganz unten im Seitenmenü -->
+    <div class="sec-label" style="margin-top:18px;">Version &amp; Update</div>
+    <div class="version-footer-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
+        <div>
+          <div id="menu-version-title" style="font-size:13px;font-weight:500;">Justi 1.00.00</div>
+          <div id="menu-version-sub" style="font-size:11px;color:var(--text-muted);">Spanisch · Nur Online · ES ↔ DE</div>
+        </div>
+        <span class="tag-chip" style="color:var(--accent);">1.00.00</span>
+      </div>
+      <div id="html-update-status" style="font-size:11px;color:var(--text-muted);margin-bottom:8px;line-height:1.38;">
+        Update über .html (mit Datenerhalt) oder .apk.
+      </div>
+      <div class="grid-2" style="margin-bottom:6px;">
+        <button id="menu-update-html-btn" class="btn btn-accent" type="button">.html Update</button>
+        <button id="menu-update-apk-btn" class="btn" type="button">.apk Update</button>
+      </div>
+      <button id="menu-about-version-btn" class="btn" style="width:100%;" type="button">Über die Version</button>
+    </div>
+  </aside>
+
+  <main class="container">
+    <!-- 1. BIBLIOTHEK & LESER -->
+    <section id="tab-library" class="tab-view">
+      <div id="bookshelf-view">
+        <div style="padding:2px 0 8px;">
+          <div class="scroll-row" id="book-filter-pills"></div>
+          <div class="scroll-row" id="book-level-pills" style="margin-top:6px;"></div>
+        </div>
+        <div id="books-list"></div>
+      </div>
+
+      <div id="reader-view" style="display:none;">
+        <div id="reader-top-panel" class="card reader-top-panel">
+          <div class="reader-top-row">
+            <div class="reader-title-cluster">
+              <button id="reader-back-btn" class="btn" type="button">← Bücher</button>
+              <span id="reader-book-title" class="reader-book-title-text">Buch</span>
+            </div>
+            <div class="reader-top-actions">
+              <button id="reader-bookmarks-btn" class="btn" type="button">Lesezeichen (0)</button>
+              <button id="reader-edit-btn" class="btn" type="button">Bearbeiten</button>
+            </div>
+          </div>
+
+          <div class="progress-track"><div id="reader-progress-bar" class="progress-fill"></div></div>
+
+          <div class="reader-controls-row">
+            <select id="reader-chapter-select"></select>
+            <div class="reader-mode-tools">
+              <button id="mode-feed-btn" class="pill" type="button">Band</button>
+              <button id="mode-pages-btn" class="pill active" type="button">Seiten</button>
+              <button id="reader-gear-btn" class="btn" type="button" title="Seiteneinstellungen">⚙</button>
+              <button id="reader-font-dec-btn" class="btn" type="button">A-</button>
+              <button id="reader-font-inc-btn" class="btn" type="button">A+</button>
+            </div>
+          </div>
+
+          <div id="reader-edit-panel" style="display:none;margin-top:8px;padding-top:8px;border-top:1px solid var(--border-soft);">
+            <input id="reader-chapter-title-input" type="text" placeholder="Kapiteltitel" style="padding:6px 8px;font-size:12px;margin-bottom:6px;" />
+            <textarea id="reader-chapter-text-editor" style="min-height:130px;font-size:13px;margin-bottom:6px;" placeholder="Kapiteltext..."></textarea>
+            <div class="row" style="justify-content:space-between;">
+              <div class="row" style="gap:6px;">
+                <span class="tag-chip">Español</span>
+                <input id="reader-new-tag" type="text" placeholder="Tag" style="width:90px;padding:5px 8px;font-size:12px;" />
+                <button id="reader-add-tag-btn" class="btn" type="button">+ Tag</button>
+              </div>
+              <button id="reader-save-edit-btn" class="btn btn-accent" type="button">Speichern</button>
+            </div>
+          </div>
+
+          <div id="reader-bookmarks-panel" style="display:none;margin-top:8px;padding-top:8px;border-top:1px solid var(--border-soft);">
+            <div class="row" style="justify-content:space-between;margin-bottom:6px;">
+              <span style="font-size:12px;font-weight:500;">Lesezeichen</span>
+              <button id="reader-add-bm-btn" class="btn btn-accent" type="button">+ Lesezeichen</button>
+            </div>
+            <div id="reader-bookmarks-list"></div>
+          </div>
+        </div>
+
+        <div id="reader-settings-panel" class="reader-settings-box" style="display:none;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span style="font-size:13.5px;font-weight:500;">Seiteneinstellungen</span>
+            <button id="reader-settings-close-btn" class="btn" type="button">Ausblenden</button>
+          </div>
+
+          <div style="font-size:12px;color:var(--text-muted);margin-bottom:5px;">Übersetzungsrichtung beim Lesen</div>
+          <select id="reader-db-select" style="margin-bottom:10px;padding:7px 9px;font-size:13px;">
+            <option value="es">Spanisch → Deutsch (ES → DE)</option>
+            <option value="de">Deutsch → Spanisch (DE → ES)</option>
+          </select>
+
+          <div style="font-size:12px;color:var(--text-muted);margin-bottom:5px;">Seitenpapier</div>
+          <div class="grid-4" style="margin-bottom:10px;" id="reader-paper-group">
+            <button class="theme-chip active" data-paper="theme" type="button">Wie Thema</button>
+            <button class="theme-chip" data-paper="paper" type="button">Papier</button>
+            <button class="theme-chip" data-paper="sepia" type="button">Sepia</button>
+            <button class="theme-chip" data-paper="night" type="button">Nacht</button>
+          </div>
+
+          <div style="font-size:12px;color:var(--text-muted);margin-bottom:5px;">Ausrichtung</div>
+          <div class="grid-3" style="margin-bottom:10px;" id="reader-align-group">
+            <button class="theme-chip active" data-ralign="left" type="button">Links</button>
+            <button class="theme-chip" data-ralign="justify" type="button">Blocksatz</button>
+            <button class="theme-chip" data-ralign="center" type="button">Zentriert</button>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted);">
+            <span>Zeilenabstand</span>
+            <span id="r-lh-val">1.52</span>
+          </div>
+          <input id="r-lh-range" type="range" min="1.2" max="2.0" step="0.04" value="1.52" style="width:100%;margin-bottom:8px;" />
+
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted);">
+            <span>Seitenränder</span>
+            <span id="r-pad-val">13 px</span>
+          </div>
+          <input id="r-pad-range" type="range" min="8" max="26" step="2" value="13" style="width:100%;margin-bottom:8px;" />
+
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted);">
+            <span>Absatzabstand</span>
+            <span id="r-gap-val">0.52x</span>
+          </div>
+          <input id="r-gap-range" type="range" min="0.2" max="1.2" step="0.05" value="0.52" style="width:100%;" />
+        </div>
+
+        <div id="reader-page-card" class="reader-page-card">
+          <div id="reader-body" class="reader-box"></div>
+        </div>
+
+        <div id="reader-pager-bar" class="card">
+          <div class="pager-row">
+            <button id="prev-page-btn" class="btn btn-accent" type="button">← Seite</button>
+            <span id="pager-info-label" style="font-size:11.5px;color:var(--text-muted);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Seite 1/1</span>
+            <button id="next-page-btn" class="btn btn-accent" type="button">Seite →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. ÜBERSETZER (NUR ONLINE) -->
+    <section id="tab-translator" class="tab-view" style="display:none;">
+      <div class="card">
+        <div style="display:grid;grid-template-columns:minmax(0, 1fr) auto minmax(0, 1fr);gap:6px;align-items:center;margin-bottom:8px;">
+          <select id="tr-from" class="tr-lang-select">
+            <option value="de" selected>Deutsch</option>
+            <option value="es">Español</option>
+            <option value="en">English</option>
+          </select>
+          <button id="tr-swap-btn" class="btn" type="button" title="Sprachen tauschen">⇄</button>
+          <select id="tr-to" class="tr-lang-select">
+            <option value="es" selected>Español</option>
+            <option value="de">Deutsch</option>
+            <option value="en">English</option>
+          </select>
+        </div>
+
+        <textarea id="tr-input" placeholder="Wort, Wendung oder ganzen Satz eingeben..."></textarea>
+
+        <div class="tr-input-footer">
+          <div id="tr-src-ipa" class="tr-ipa-inline"></div>
+          <div class="row">
+            <button id="tr-speak-src-btn" class="btn" type="button">Vorlesen</button>
+            <button id="tr-clear-btn" class="btn" type="button">Löschen</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="tr-result-card" class="card">
+        <div class="tr-result-top-bar">
+          <span id="tr-meta-label" style="font-size:12px;color:var(--text-muted);">Übersetzung (Español) · Online</span>
+          <button id="tr-speak-dst-btn" class="btn" type="button">Vorlesen</button>
+        </div>
+
+        <div class="tr-action-strip">
+          <button id="tr-to-review-btn" class="btn btn-soft-accent" type="button">+ Wiederholung</button>
+          <button id="tr-to-history-btn" class="btn" type="button">In Verlauf</button>
+        </div>
+
+        <div class="tr-headword-row">
+          <div id="tr-output" class="tr-main-output">Text oben eingeben</div>
+          <div id="tr-ipa-line" class="tr-ipa-inline"></div>
+        </div>
+
+        <div id="tr-num-extra" style="font-size:12px;color:var(--text-muted);margin-top:4px;display:none;"></div>
+        <div id="tr-slash-summary" class="tr-slash-banner" style="display:none;"></div>
+        <div id="tr-sense-groups" class="alt-list-box" style="display:none;"></div>
+      </div>
+
+      <div id="tr-recent-card" class="card" style="padding:12px;margin-bottom:0;">
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">Letzte Übersetzungen (Tippen zum Kopieren)</div>
+        <div id="tr-recent-list"></div>
+      </div>
+    </section>
+
+    <!-- 3. WIEDERHOLUNG (GESPIEGELT ES ↔ DE) -->
+    <section id="tab-review" class="tab-view" style="display:none;">
+      <div style="padding:2px 0 8px;">
+        <div class="rev-top-strip">
+          <div class="rev-group-box" id="rev-dir-pills">
+            <button class="pill active rev-dir-pill" data-dir="mirror" type="button">ES ↔ DE</button>
+            <button class="pill rev-dir-pill" data-dir="es2de" type="button">spanisch</button>
+            <button class="pill rev-dir-pill" data-dir="de2es" type="button">deutsch</button>
+          </div>
+          <span class="rev-group-sep" aria-hidden="true">|</span>
+          <div class="rev-group-box">
+            <button id="rev-mode-cards-btn" class="pill active" type="button">Karten</button>
+            <button id="rev-mode-list-btn" class="pill" type="button">Liste</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="rev-cards-view">
+        <div id="flashcard-box" class="flashcard">
+          <div id="fc-dir-badge" class="level-badge" style="margin-bottom:6px;">Spanisch → Deutsch</div>
+          <div id="fc-counter" style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">Karte 1 von 1 · Tippen zum Umdrehen</div>
+          <div id="fc-front" style="font-size:20px;font-weight:500;">—</div>
+          <div id="fc-ipa" style="font-size:12.5px;color:var(--accent);margin-top:4px;"></div>
+          <div id="fc-back" style="font-size:14.5px;color:var(--text-muted);margin-top:10px;">Antwort verborgen</div>
+        </div>
+        <div class="rev-controls-row">
+          <button id="fc-prev-btn" class="btn" type="button">← Zurück</button>
+          <button id="fc-speak-btn" class="btn" type="button">Vorlesen</button>
+          <button id="fc-learned-btn" class="btn" type="button">Gelernt</button>
+          <button id="fc-next-btn" class="btn btn-accent" type="button">Weiter →</button>
+        </div>
+      </div>
+
+      <div id="rev-list-view" style="display:none;"></div>
+    </section>
+  </main>
+
+  <div id="selection-bar">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:4px;">
+      <span id="sel-preview" style="font-size:14.5px;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
+      <button id="sel-close-btn" class="btn" type="button">Schließen</button>
+    </div>
+    <div id="sel-ipa" style="font-size:12px;color:var(--accent);margin-bottom:3px;"></div>
+    <div id="sel-tr" style="font-size:14.5px;font-weight:400;margin-bottom:4px;"></div>
+    <div id="sel-meaning" style="font-size:12px;color:var(--text-muted);margin-bottom:8px;line-height:1.35;"></div>
+    <div id="sel-options-list" class="alt-list-box" style="margin-top:4px;margin-bottom:10px;"></div>
+    <div class="grid-2">
+      <button id="sel-to-hist-btn" class="btn" type="button">In Verlauf</button>
+      <button id="sel-to-rev-btn" class="btn btn-accent" type="button">+ Wiederholung</button>
+    </div>
+  </div>
+
+  <!-- Untere Navigationsleiste: genau 3 Tabs -->
+  <nav id="bottom-island" class="bottom-island">
+    <button class="island-tab active" data-tab="Bibliothek" type="button">Bibliothek</button>
+    <button class="island-tab" data-tab="Übersetzer" type="button">Übersetzer</button>
+    <button class="island-tab" data-tab="Wiederholung" type="button">Wiederholung</button>
+  </nav>
+
+  <input id="book-picker-input" type="file" accept=".txt,.html,.htm,.md,.epub,.fb2" style="display:none;" />
+  <input id="book-cover-input" type="file" accept="image/*" style="display:none;" />
+  <input id="rev-md-picker-input" type="file" accept=".md,.csv,.txt" style="display:none;" />
+  <input id="json-import-input" type="file" accept=".json" style="display:none;" />
+  <input id="app-update-html-input" type="file" accept=".html,.htm,text/html" style="display:none;" />
+  <input id="app-update-apk-input" type="file" accept=".apk,application/vnd.android.package-archive" style="display:none;" />
+
+  <script>
+  (function() {
+    const APP_VERSION = "Justi 1.00.00";
+    const VERSION_CODE = "1.00.00";
+    const bridge = () => window.JustiNative || window.NativeCacheBridge || null;
+    const STORAGE_KEY = "justi_state_v10000_es_de";
+    const IDB_NAME = "JustiEsDeDB";
+    const IDB_STORE = "state_store";
+    const TRASH_DAYS = 10;
+    const TRASH_MS = TRASH_DAYS * 24 * 60 * 60 * 1000;
+
+    function makeCoverDataUrl(title, levelTag, bgHex, accentHex) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="180" height="260" viewBox="0 0 180 260">
+        <rect width="180" height="260" rx="14" fill="${bgHex}"/>
+        <rect x="12" y="12" width="156" height="236" rx="10" fill="none" stroke="${accentHex}" stroke-opacity="0.5" stroke-width="1.5"/>
+        <rect x="46" y="34" width="88" height="24" rx="12" fill="${accentHex}" fill-opacity="0.28"/>
+        <text x="90" y="50" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="11">${escapeXml(levelTag)}</text>
+        <text x="90" y="128" text-anchor="middle" fill="#efe8eb" font-family="Georgia, serif" font-size="16">${escapeXml(title)}</text>
+        <text x="90" y="156" text-anchor="middle" fill="#c7b8be" font-family="sans-serif" font-size="10.5">Español · Justi</text>
+      </svg>`;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    function escapeXml(str) {
+      return String(str || "").replace(/[<>&"]/g, c => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]));
+    }
+
+    /* Drei Novellen mit exakt derselben 5-Kapitel-Handlung ("El faro de medianoche") + 1 muttersprachliche Erzählung */
+    const STARTER_BOOKS = [
+      {
+        id: "bk_faro_a1",
+        title: "El faro de medianoche (Nivel A1)",
+        author: "Clara Mendoza · Ed. A1",
+        pairing: "Elena / Mateo",
+        level: "A1",
+        seriesGroup: "faro-5-cap",
+        description: "Dieselbe Handlung in 5 ausführlichen Kapiteln auf Niveau A1: Elena kommt nachts am Leuchtturm an und findet eine Laterne und einen Brief.",
+        lang: "Español",
+        cover: makeCoverDataUrl("El faro", "NIVEL A1 · 5 KAP.", "#281c23", "#9c4665"),
+        tags: ["A1", "5 Kapitel", "Novelle"],
+        deletedAt: null,
+        readDone: false,
+        progress: 0,
+        chapterIdx: 0,
+        pageIdx: 0,
+        bookmarks: [],
+        chapters: [
+          {
+            title: "Capítulo 1 · El viaje de noche",
+            text: "Es de noche. Hace frío y llueve un poco en la ciudad. En la estación hay pocas personas y las luces de la calle brillan en el suelo mojado.\n\nElena sube al autobús con una mochila pequeña y un abrigo grueso. Ella mira por la ventana y ve las casas de la ciudad que se quedan atrás.\n\nElla quiere ir al mar porque necesita calma. El autobús va despacio por la carretera oscura y el motor hace un ruido suave.\n\nElena escucha la lluvia en el cristal y piensa en su amigo Mateo. El viaje es largo, pero ella está tranquila y lista para llegar a la costa."
+          },
+          {
+            title: "Capítulo 2 · El camino de piedra",
+            text: "El autobús para cerca de la costa, junto a un árbol grande y un cartel viejo.\n\nElena baja del autobús y camina por un camino de piedra. Sus zapatos tocan las piedras mojadas con cuidado para no resbalar.\n\nEl viento sopla fuerte desde el agua y mueve las hojas. Arriba, en la colina, está el faro viejo con su luz blanca y pequeña.\n\nElena respira el aire fresco del mar y sigue andando despacio. Cada paso está más cerca del faro y de una respuesta."
+          },
+          {
+            title: "Capítulo 3 · La luz en la puerta",
+            text: "Elena llega a la puerta grande del faro. La puerta no está cerrada con llave y se abre un poco.\n\nElla entra con cuidado y mira dentro. En el suelo hay una linterna pequeña con luz cálida y amarilla.\n\nLa habitación es tranquila y no hace frío aquí dentro. El lugar huele a madera vieja y a mar.\n\nElena deja su mochila en una silla y mira las paredes de piedra. Siente que alguien estuvo aquí hace poco tiempo."
+          },
+          {
+            title: "Capítulo 4 · La carta en la mesa",
+            text: "En el centro de la habitación hay una mesa de madera oscura.\n\nEncima de la mesa está una carta blanca y limpia. En el sobre pone: «Para Elena» con letra grande y clara.\n\nElena se acerca, toma la carta y la abre con cuidado. La letra es de su amigo Mateo y las palabras son muy fáciles de leer.\n\nElla lee cada línea despacio y comprende por qué vino esta noche."
+          },
+          {
+            title: "Capítulo 5 · La primera luz del día",
+            text: "En la carta, Mateo escribe: «Vuelve mañana por la mañana. Aquí te espero con café caliente».\n\nElena sonríe y guarda el papel en su bolsillo. Se sienta cerca de la ventana y mira el cielo.\n\nPoco a poco llega el día y el color del cielo cambia a rosa y naranja. El sol brilla sobre el agua y el mar se ve bonito y en calma."
+          }
+        ]
+      },
+      {
+        id: "bk_faro_a2",
+        title: "El faro de medianoche (Nivel A2)",
+        author: "Clara Mendoza · Ed. A2",
+        pairing: "Elena / Mateo",
+        level: "A2",
+        seriesGroup: "faro-5-cap",
+        description: "Dieselbe Handlung in 5 ausführlichen Kapiteln auf Niveau A2: mit Vergangenheitsformen, Alltagswortschatz und klaren Sätzen.",
+        lang: "Español",
+        cover: makeCoverDataUrl("El faro", "NIVEL A2 · 5 KAP.", "#241d26", "#b86b92"),
+        tags: ["A2", "5 Kapitel", "Novelle"],
+        deletedAt: null,
+        readDone: false,
+        progress: 0,
+        chapterIdx: 0,
+        pageIdx: 0,
+        bookmarks: [],
+        chapters: [
+          {
+            title: "Capítulo 1 · El viaje de noche",
+            text: "Era medianoche cuando Elena salió de la estación con su abrigo gris y una mochila ligera. En la calle apenas pasaban coches y las farolas iluminaban los charcos.\n\nLloviznaba sobre el asfalto y las calles estaban casi vacías. Elena se puso la bufanda y buscó un asiento cerca de la ventana.\n\nTomó el último autobús hacia la costa porque necesitaba pensar lejos del ruido y de las prisas de la ciudad.\n\nDurante el trayecto miró las gotas de lluvia en el cristal y recordó las últimas conversaciones con Mateo."
+          },
+          {
+            title: "Capítulo 2 · El camino de piedra",
+            text: "El conductor dejó a Elena en un cruce junto al acantilado, donde el camino terminaba cerca de unas rocas oscuras.\n\nDesde allí subió a pie por un sendero de piedras mojadas que subía hacia la parte alta de la colina.\n\nEl viento del océano movía las ramas bajas mientras el faro se veía a lo lejos, firme sobre la costa.\n\nElena caminó sin prisa, escuchando el sonido constante de las olas que chocaban abajo contra las piedras."
+          },
+          {
+            title: "Capítulo 3 · La luz en la puerta",
+            text: "Al llegar a la entrada del faro, Elena notó que la puerta estaba entreabierta y no hacía ruido al moverse.\n\nEntró despacio y vio una linterna encendida sobre un banco de madera cerca de la escalera.\n\nLa luz suave iluminaba las paredes de piedra y el olor a sal y pino llenaba el cuarto.\n\nElena miró alrededor con curiosidad y sintió una paz profunda que no había tenido en semanas."
+          },
+          {
+            title: "Capítulo 4 · La carta en la mesa",
+            text: "En medio de la sala había una mesa redonda de roble, bien cuidada y limpia.\n\nSobre ella reposaba un sobre cerrado con su nombre escrito a lápiz con mucho cuidado.\n\nElena rompió el sello y reconoció enseguida la caligrafía de Mateo, que siempre escribía las letras inclinadas.\n\nLeyó la carta dos veces en voz baja mientras afuera seguía soplando la brisa de la noche."
+          },
+          {
+            title: "Capítulo 5 · La primera luz del día",
+            text: "Mateo le contaba que había pasado allí el verano y le pedía que se quedara hasta el amanecer para hablar con calma.\n\nElena guardó el papel en su bolsillo y miró por la ventana alta hacia el horizonte.\n\nLas primeras luces del alba pintaron de rosa las olas tranquilas y el día empezó a despertar sobre el mar."
+          }
+        ]
+      },
+      {
+        id: "bk_faro_b1",
+        title: "El faro de medianoche (Nivel B1)",
+        author: "Clara Mendoza · Ed. B1",
+        pairing: "Elena / Mateo",
+        level: "B1",
+        seriesGroup: "faro-5-cap",
+        description: "Dieselbe Handlung in 5 ausführlichen Kapiteln auf Niveau B1: dichtere Atmosphäre, Nebensätze und idiomatische Wendungen.",
+        lang: "Español",
+        cover: makeCoverDataUrl("El faro", "NIVEL B1 · 5 KAP.", "#1e202b", "#6b63b5"),
+        tags: ["B1", "5 Kapitel", "Novelle"],
+        deletedAt: null,
+        readDone: false,
+        progress: 0,
+        chapterIdx: 0,
+        pageIdx: 0,
+        bookmarks: [],
+        chapters: [
+          {
+            title: "Capítulo 1 · El viaje de noche",
+            text: "Pasada la medianoche, Elena dejó atrás las luces de la ciudad llevando apenas lo imprescindible en su mochila, decidida a cambiar de aire.\n\nUna llovizna fina empañaba las ventanillas del autobús mientras avanzaban por la carretera costera, donde los reflejos de los faros se estiraban sobre el asfalto.\n\nNecesitaba romper con la rutina y encontrar un lugar donde el tiempo pareciera detenerse, lejos de las obligaciones diarias.\n\nA medida que dejaban atrás los últimos edificios, el silencio de la noche se volvió más presente y cada kilómetro parecía acercarla a una decisión."
+          },
+          {
+            title: "Capítulo 2 · El camino de piedra",
+            text: "Cuando el autobús se detuvo junto al desvío del acantilado, el silencio se volvió casi absoluto, interrumpido solo por el rumor del mar.\n\nElena emprendió la subida por un sendero empedrado que resbalaba bajo la humedad y serpenteaba entre matorrales bajos.\n\nA cada paso, el rumor de las olas subía desde las rocas y la silueta del faro cobraba forma entre la bruma.\n\nAunque el viento le golpeaba el rostro, avanzaba con paso firme, guiada por el haz de luz que giraba despacio sobre la bahía."
+          },
+          {
+            title: "Capítulo 3 · La luz en la puerta",
+            text: "Frente a la pesada puerta del faro, descubrió que no tenía echado el cerrojo, como si alguien la hubiera dejado preparada para quien llegara.\n\nAl empujarla, una luz ámbar y recogida la recibió desde un rincón donde ardía una linterna de cristal.\n\nEl refugio conservaba el calor de alguien que había estado allí hacía apenas unas horas, y un aroma a madera seca y salitre flotaba en el aire.\n\nElena se detuvo un instante en el umbral, absorbiendo la calma del lugar antes de avanzar hacia el centro de la sala."
+          },
+          {
+            title: "Capítulo 4 · La carta en la mesa",
+            text: "Junto a un cuaderno de notas, sobre la mesa principal, descansaba una carta dirigida a ella, doblada con esmero.\n\nElena la tomó con cautela y leyó las primeras líneas trazadas por Mateo, llenas de recuerdos compartidos y preguntas sinceras.\n\nCada palabra parecía haber sido escrita pensando en el momento exacto en que ella cruzara el umbral y buscara un poco de claridad.\n\nAl terminar de leer, dejó la hoja sobre la madera y comprendió que aquel viaje nocturno no había sido casualidad."
+          },
+          {
+            title: "Capítulo 5 · La primera luz del día",
+            text: "En la nota, Mateo le dejaba las llaves del mirador y la invitaba a esperar juntos la salida del sol, sin prisas ni reproches.\n\nElena dobló la hoja con cuidado y se acercó al cristal empapado de rocío, observando cómo la noche cedía paso a una nueva mañana.\n\nEn el horizonte, la primera claridad del día abrió un camino dorado sobre el mar, anunciando un comienzo sereno."
+          }
+        ]
+      },
+      {
+        id: "bk_valparaiso_nat",
+        title: "La última marea en Valparaíso",
+        author: "Rodrigo Salgado · Relato",
+        pairing: "Camila / Tomás",
+        level: "Muttersprache",
+        seriesGroup: "standalone",
+        description: "Eigenständige Erzählung auf muttersprachlichem Spanisch über einen alten Aufzugführer in den Hügeln von Valparaíso.",
+        lang: "Español",
+        cover: makeCoverDataUrl("Valparaíso", "NATIVO · CUENTO", "#1b2421", "#4b7c63"),
+        tags: ["Muttersprache", "Valparaíso", "Erzählung"],
+        deletedAt: null,
+        readDone: false,
+        progress: 0,
+        chapterIdx: 0,
+        pageIdx: 0,
+        bookmarks: [],
+        chapters: [
+          {
+            title: "I. Cerros y cables oxidados",
+            text: "En Valparaíso los cerros no se suben: se trepan a fuerza de escaleras empinadas, fachadas desconchadas y ascensores que chirrían como barcos viejos al virar contra el viento.\n\nTomás llevaba treinta años abriendo la reja del funicular antes de que las gaviotas despertaran del todo sobre los tejados de zinc.\n\nConocía el pulso del cable de acero mejor que el latido de su propio reloj de bolsillo, y sabía distinguir por el sonido si la polea pedía grasa o si la humedad de la noche había tensado los frenos.\n\nPara los vecinos de la subida, su cabina de madera barnizada era una extensión de la sala de estar, un lugar donde se intercambiaban noticias breves antes de bajar al plan."
+          },
+          {
+            title: "II. La tarde de niebla espesa",
+            text: "Aquella tarde una camanchaca cerrada borró los colores de las calaminas y dejó el puerto suspendido en un gris de tiza, sin línea clara entre el agua y el cielo.\n\nCamila subió con una carpeta de grabados antiguos y el olor a café tostado impregnándole el suéter de lana.\n\nVenía buscando los planos originales de la estación, convencida de que escondían una historia familiar vinculada a los primeros maquinistas del cerro.\n\nMientras el carro ascendía despacio por la pendiente, la neblina se pegaba a los cristales y convertía el ascenso en un viaje fuera de época."
+          },
+          {
+            title: "III. Cuadernos entre mareas",
+            text: "En la garita del mirador, entre latas de pintura, herramientas heredadas y bitácoras de los años setenta, Tomás sacó una caja de lata abollada por el uso.\n\nLas páginas olían a tinta seca y a salitre, con croquis de escaleras que ya no existían, pasarelas de madera y anotaciones sobre temporales históricos.\n\nMientras afuera golpeaba la resaca contra los malecones, ambos reconstruyeron un barrio entero a partir de tres nombres olvidados y de un viejo registro de pasajeros.\n\nCamila iba tomando notas al margen con letra rápida, asombrada de cómo cada dibujo revelaba un oficio que parecía a punto de extinguirse."
+          },
+          {
+            title: "IV. Cuando despeja el cerro",
+            text: "Al caer la noche, la neblina se rasgó de golpe y encendió miles de bombillas colgadas de las laderas como un constelación inquieta sobre el anfiteatro del puerto.\n\nDesde la baranda, el puerto parecía un cielo invertido reflejado en la bahía oscura, con las luces de los barcos anclados parpadeando a lo lejos.\n\nCamila cerró la carpeta sabiendo que no había encontrado un archivo, sino un puerto nuevo donde volver cada vez que necesitara recordar de dónde venía."
+          }
+        ]
+      }
+    ];
+
+    /* Gespiegelte Wiederholungskarten (Spanisch <-> Deutsch) */
+    const STARTER_REVIEW_CARDS = [
+      { id: "rev_1", es: "el faro", de: "der Leuchtturm", ipa: "/el ˈfa.ɾo/", note: "Küstenbauwerk mit Lichtsignal" },
+      { id: "rev_2", es: "la medianoche", de: "die Mitternacht", ipa: "/la me.ðjaˈno.tʃe/", note: "24:00 Uhr nachts" },
+      { id: "rev_3", es: "el sendero", de: "der Pfad / der Weg", ipa: "/el senˈde.ɾo/", note: "schmaler Fußweg" },
+      { id: "rev_4", es: "la linterna", de: "die Taschenlampe / Laterne", ipa: "/la linˈteɾ.na/", note: "Lichtquelle im Dunkeln" },
+      { id: "rev_5", es: "el amanecer", de: "die Morgendämmerung / Sonnenaufgang", ipa: "/el a.ma.neˈθeɾ/", note: "erster Morgenlichtschein" },
+      { id: "rev_6", es: "la marea", de: "die Gezeiten / Flut", ipa: "/la maˈɾe.a/", note: "Steigen und Fallen des Meeres" },
+      { id: "rev_7", es: "el acantilado", de: "die Steilküste / Klippe", ipa: "/el a.kan.tiˈla.ðo/", note: "steiler Felsabhang am Meer" },
+      { id: "rev_8", es: "la neblina", de: "der leichte Nebel / Dunst", ipa: "/la neˈβli.na/", note: "feiner Küstennebel" }
+    ];
+
+    /* Mehrere Bedeutungen und Nuancen (Slang, umgangssprachlich, wörtlich, Kontext) */
+    const DE_TO_ES_LEXICON = {
+      "mädchen": [
+        { word: "la chica", meaning: "allgemein, umgangssprachlich: Mädchen, junge Frau" },
+        { word: "la niña", meaning: "Kind, kleines Mädchen (eher jüngeres Alter)" },
+        { word: "la muchacha", meaning: "eher formell oder regional (z. B. Lateinamerika): junge Frau / Mädchen" },
+        { word: "la muñeca", meaning: "Slang / liebevoll: Püppchen, hübsches Mädchen" },
+        { word: "la bebé / la nena", meaning: "liebevoll / Slang: Kleine, Süße, Baby" },
+        { word: "la pequeña", meaning: "zärtlich: die Kleine (Tochter oder jüngeres Mädchen)" }
+      ],
+      "hallo": [
+        { word: "hola", meaning: "allgemein, alltäglich: Hallo" },
+        { word: "¡qué tal!", meaning: "umgangssprachlich: wie geht’s / hallo" },
+        { word: "¡ey!", meaning: "Slang / locker: hey, hallo" }
+      ],
+      "guten morgen": [
+        { word: "buenos días", meaning: "Standardgruß am Vormittag" },
+        { word: "¡buen día!", meaning: "verkürzt, freundlich am Morgen" }
+      ],
+      "guten abend": [
+        { word: "buenas noches", meaning: "Abendgruß / Gute Nacht" },
+        { word: "buenas tardes", meaning: "am späten Nachmittag / frühen Abend" }
+      ],
+      "leuchtturm": [
+        { word: "el faro", meaning: "Leuchtturm an der Küste (wörtlich & bildlich: Orientierung)" }
+      ],
+      "mitternacht": [
+        { word: "la medianoche", meaning: "Mitternacht (00:00 Uhr / tiefe Nacht)" }
+      ],
+      "meer": [
+        { word: "el mar", meaning: "das Meer (allgemein, oft maskulin, manchmal feminin bei Seefahrern)" },
+        { word: "el océano", meaning: "der Ozean (weites Weltmeer)" },
+        { word: "la costa", meaning: "Kontext / nah am Meer: Küste, Meeresufer" }
+      ],
+      "brief": [
+        { word: "la carta", meaning: "geschriebener Brief, aber auch Spielkarte oder Speisekarte" },
+        { word: "la nota", meaning: "kurze Nachricht, Notiz" }
+      ],
+      "freund": [
+        { word: "el amigo", meaning: "Freund, Bekannter" },
+        { word: "el novio", meaning: "fester Freund / Partner (Beziehung)" },
+        { word: "el colega / el tío", meaning: "Slang / locker (v. a. Spanien): Kumpel, Typ" }
+      ],
+      "schön": [
+        { word: "bonito", meaning: "hübsch, nett, ansprechend" },
+        { word: "hermoso", meaning: "wunderschön, gehoben" },
+        { word: "lindo", meaning: "lieb, hübsch, reizend (sehr häufig in Lateinamerika)" },
+        { word: "guapo", meaning: "gutaussehend (Personen) oder Slang/Spanien: toll, cool" }
+      ]
+    };
+
+    const ES_TO_DE_LEXICON = {
+      "chica": [
+        { word: "das Mädchen", meaning: "allgemeine Bedeutung im Alltag" },
+        { word: "die junge Frau", meaning: "erwachsenere junge Frau" },
+        { word: "die Freundin", meaning: "im Kontext: mi chica = meine Freundin" }
+      ],
+      "niña": [
+        { word: "das kleine Mädchen", meaning: "Kind weiblichen Geschlechts" },
+        { word: "die Kleine", meaning: "liebevolle Anrede / Kosewort" }
+      ],
+      "muñeca": [
+        { word: "die Puppe", meaning: "wörtliche Bedeutung (Spielzeug)" },
+        { word: "das Handgelenk", meaning: "Anatomie: la muñeca" },
+        { word: "das Püppchen / die Hübsche", meaning: "Slang / liebevoll für eine Frau" }
+      ],
+      "nena": [
+        { word: "die Kleine / das Mädchen", meaning: "umgangssprachlich, liebevoll oder Slang" }
+      ],
+      "pequeña": [
+        { word: "die Kleine", meaning: "liebevoll / zärtlich" },
+        { word: "klein (fem.)", meaning: "Adjektiv: klein, gering" }
+      ],
+      "hola": [
+        { word: "hallo", meaning: "alltägliche Begrüßung" },
+        { word: "hi / hey", meaning: "lockerer Gruß" }
+      ],
+      "faro": [
+        { word: "der Leuchtturm", meaning: "Orientierungsfeuer an der Küste" },
+        { word: "der Scheinwerfer", meaning: "Auto- oder Bühnenscheinwerfer (faros)" }
+      ],
+      "medianoche": [
+        { word: "die Mitternacht", meaning: "zwölf Uhr nachts" }
+      ],
+      "carta": [
+        { word: "der Brief", meaning: "Schriftstück im Umschlag" },
+        { word: "die Speisekarte", meaning: "im Restaurant: carta del menú" },
+        { word: "die Karte", meaning: "Spielkarte oder Landkarte" }
+      ],
+      "marea": [
+        { word: "die Gezeiten / Flut", meaning: "Steigen und Fallen des Meeres" }
+      ],
+      "amanecer": [
+        { word: "der Sonnenaufgang / die Morgendämmerung", meaning: "erster Morgenlichtschein" }
+      ]
+    };
+
+    const state = {
+      activeTab: "Bibliothek",
+      startTab: "Bibliothek",
+      theme: "dark",
+      accent: "#9c4665",
+      fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+      fontWeight: "400",
+      radius: 16,
+      voiceName: "",
+      speechRate: 1.0,
+      reviewCards: STARTER_REVIEW_CARDS.map(c => ({ ...c })),
+      reviewIds: STARTER_REVIEW_CARDS.map(c => c.id),
+      learnedIds: [],
+      history: [
+        { src: "el faro de medianoche", dst: "der Leuchtturm um Mitternacht", date: todayDateStr(), at: "20:15" }
+      ],
+      recentTranslations: [
+        { src: "el faro de medianoche", dst: "der Leuchtturm um Mitternacht", fullDst: "der Leuchtturm um Mitternacht" }
+      ],
+      cache: {},
+      books: STARTER_BOOKS.map(b => ({
+        ...b,
+        lang: "Español",
+        tags: [...(b.tags || [])],
+        bookmarks: (b.bookmarks || []).map(bm => ({ ...bm })),
+        chapters: (b.chapters || []).map(ch => ({ ...ch }))
+      })),
+      currentBookId: null,
+      readerMode: "pages",
+      readerDb: "es",
+      readerPaper: "theme",
+      readerAlign: "left",
+      readerLh: 1.52,
+      readerPad: 13,
+      readerGap: 0.52,
+      bookFilter: "all",
+      bookLevelFilter: "all",
+      revDirection: "mirror",
+      revMode: "cards",
+      revIndex: 0,
+      revFlipped: false,
+      historyDateFilter: "Alle"
+    };
+
+    let pendingCoverBookId = null;
+    let editingBookId = null;
+    let draftEditCover = "";
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function todayDateStr() {
+      const d = new Date();
+      const dd = String(d.getDate()).padStart(2, "0");
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const yyyy = d.getFullYear();
+      return `${dd}.${mm}.${yyyy}`;
+    }
+
+    function toast(msg) {
+      const el = document.getElementById("toast-bar");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove("show"), 2100);
+    }
+
+    function copyTextToClipboard(text) {
+      const clean = String(text || "").trim();
+      if (!clean) return;
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = clean;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        toast(`Kopiert: ${clean.slice(0, 42)}`);
+      } catch (e) {}
+    }
+
+    /* Persistenz über IndexedDB + localStorage + native Brücke */
+    function openIdb() {
+      return new Promise(resolve => {
+        try {
+          if (!window.indexedDB) { resolve(null); return; }
+          const req = window.indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) {
+              db.createObjectStore(IDB_STORE);
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        } catch (e) { resolve(null); }
+      });
+    }
+
+    async function persistToIdb(rawJson) {
+      try {
+        const db = await openIdb();
+        if (!db) return;
+        const tx = db.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).put(rawJson, STORAGE_KEY);
+      } catch (e) {}
+    }
+
+    async function readFromIdb() {
+      try {
+        const db = await openIdb();
+        if (!db) return "";
+        return await new Promise(resolve => {
+          const tx = db.transaction(IDB_STORE, "readonly");
+          const req = tx.objectStore(IDB_STORE).get(STORAGE_KEY);
+          req.onsuccess = () => resolve(typeof req.result === "string" ? req.result : "");
+          req.onerror = () => resolve("");
+        });
+      } catch (e) { return ""; }
+    }
+
+    function detectGermanGender(rawWord, fromLang, toLang) {
+      if (fromLang !== "de" && toLang !== "de") return "";
+      const clean = String(rawWord || "").trim();
+      const articleMatch = clean.match(/^(der|die|das)\s+/i);
+      if (articleMatch) return articleMatch[1].toLowerCase();
+      return "";
+    }
+
+    function formatTermWithGermanGender(rawWord, fromLang, toLang) {
+      const clean = String(rawWord || "").trim();
+      const gender = detectGermanGender(clean, fromLang, toLang);
+      return { label: clean, gender };
+    }
+
+    function buildTranscription(text, lang) {
+      const clean = String(text || "").replace(/^(der|die|das|el|la|los|las|un|una)\s+/i, "").trim();
+      if (!clean || clean.includes(" ") || clean.length > 26) return "";
+      const low = clean.toLowerCase();
+      const map = {
+        "faro": "/ˈfa.ɾo/",
+        "medianoche": "/me.ðjaˈno.tʃe/",
+        "sendero": "/senˈde.ɾo/",
+        "linterna": "/linˈteɾ.na/",
+        "amanecer": "/a.ma.neˈθeɾ/",
+        "marea": "/maˈɾe.a/",
+        "acantilado": "/a.kan.tiˈla.ðo/",
+        "neblina": "/neˈβli.na/",
+        "hola": "/ˈo.la/",
+        "carta": "/ˈkaɾ.ta/",
+        "mar": "/maɾ/",
+        "chica": "/ˈtʃi.ka/",
+        "niña": "/ˈni.ɲa/",
+        "muñeca": "/muˈɲe.ka/",
+        "nena": "/ˈne.na/",
+        "pequeña": "/peˈke.ɲa/"
+      };
+      return map[low] || "";
+    }
+
+    function purgeExpiredTrashBooks() {
+      const now = Date.now();
+      state.books = (state.books || []).filter(b => !b.deletedAt || (now - Number(b.deletedAt)) < TRASH_MS);
+    }
+
+    function refreshStats() {
+      const activeCards = (state.reviewCards || []).filter(c => !(state.learnedIds || []).includes(c.id)).length;
+      const learnedCount = (state.learnedIds || []).length;
+      const st = document.getElementById("menu-stats");
+      if (st) st.textContent = `Karten: ${activeCards} · Gelernt: ${learnedCount} · Nur Online`;
+    }
+
+    function saveAll() {
+      purgeExpiredTrashBooks();
+      refreshStats();
+      let serialized = "";
+      try {
+        serialized = JSON.stringify(state);
+        localStorage.setItem(STORAGE_KEY, serialized);
+        localStorage.setItem("justi_last_snapshot", serialized);
+      } catch (e) {}
+      if (serialized) {
+        persistToIdb(serialized);
+      }
+      const b = bridge();
+      if (b && typeof b.saveState === "function") {
+        try { b.saveState(serialized || JSON.stringify(state)); } catch (e) {}
+      }
+    }
+
+    function applyParsedState(parsed) {
+      if (!parsed || typeof parsed !== "object") return;
+      const hasSavedBooks = Array.isArray(parsed.books) && parsed.books.length > 0;
+      const hasSavedCards = Array.isArray(parsed.reviewCards) && parsed.reviewCards.length > 0;
+      Object.assign(state, parsed, {
+        books: hasSavedBooks ? parsed.books.map(b => ({ ...b, lang: "Español" })) : state.books,
+        reviewCards: hasSavedCards ? parsed.reviewCards : state.reviewCards,
+        cache: (parsed.cache && typeof parsed.cache === "object") ? parsed.cache : {}
+      });
+      if (!["Bibliothek", "Übersetzer", "Wiederholung"].includes(state.startTab)) {
+        state.startTab = "Bibliothek";
+      }
+      if (!["mirror", "es2de", "de2es"].includes(state.revDirection)) {
+        state.revDirection = "mirror";
+      }
+      if (state.readerDb !== "es" && state.readerDb !== "de") {
+        state.readerDb = "es";
+      }
+      purgeExpiredTrashBooks();
+      refreshStats();
+    }
+
+    function loadAll() {
+      let raw = "";
+      try {
+        raw = localStorage.getItem(STORAGE_KEY) || "";
+      } catch (e) {}
+      const b = bridge();
+      if (!raw && b && typeof b.loadState === "function") {
+        try { raw = b.loadState() || ""; } catch (e) {}
+      }
+      if (raw) {
+        try {
+          applyParsedState(JSON.parse(raw));
+        } catch (e) {}
+      }
+      readFromIdb().then(idbRaw => {
+        if (idbRaw && !raw) {
+          try {
+            applyParsedState(JSON.parse(idbRaw));
+            applyTheme();
+            renderRecentTranslations();
+            if (state.activeTab === "Bibliothek") renderBookshelf();
+            if (state.activeTab === "Wiederholung") renderReview();
+          } catch (e) {}
+        }
+      });
+      refreshStats();
+    }
+
+    function syncEditCoverPreview(src) {
+      const imgEl = document.getElementById("edit-book-cover-preview");
+      const phEl = document.getElementById("edit-book-cover-placeholder");
+      if (!imgEl || !phEl) return;
+      if (src) {
+        imgEl.src = src;
+        imgEl.style.display = "";
+        phEl.style.display = "none";
+      } else {
+        imgEl.removeAttribute("src");
+        imgEl.style.display = "none";
+        phEl.style.display = "";
+      }
+    }
+
+    function applyReaderPaperVars() {
+      const root = document.documentElement;
+      const p = state.readerPaper || "theme";
+      if (p === "paper") {
+        root.style.setProperty("--reader-paper-bg", "#fdfbf7");
+        root.style.setProperty("--reader-paper-fg", "#231f1a");
+      } else if (p === "sepia") {
+        root.style.setProperty("--reader-paper-bg", "#f4ecd8");
+        root.style.setProperty("--reader-paper-fg", "#3b2f23");
+      } else if (p === "night") {
+        root.style.setProperty("--reader-paper-bg", "#141113");
+        root.style.setProperty("--reader-paper-fg", "#efe8eb");
+      } else {
+        root.style.setProperty("--reader-paper-bg", "var(--bg-card)");
+        root.style.setProperty("--reader-paper-fg", "var(--text-main)");
+      }
+      root.style.setProperty("--reader-lh", String(state.readerLh || 1.52));
+      root.style.setProperty("--reader-pad", String(state.readerPad || 13) + "px");
+      root.style.setProperty("--reader-para-gap", String(state.readerGap || 0.52) + "em");
+      root.style.setProperty("--reader-align", state.readerAlign || "left");
+
+      document.querySelectorAll("#reader-paper-group .theme-chip").forEach(b => {
+        b.classList.toggle("active", b.getAttribute("data-paper") === p);
+      });
+      document.querySelectorAll("#reader-align-group .theme-chip").forEach(b => {
+        b.classList.toggle("active", b.getAttribute("data-ralign") === (state.readerAlign || "left"));
+      });
+      const lhEl = document.getElementById("r-lh-val");
+      const padEl = document.getElementById("r-pad-val");
+      const gapEl = document.getElementById("r-gap-val");
+      if (lhEl) lhEl.textContent = Number(state.readerLh || 1.52).toFixed(2);
+      if (padEl) padEl.textContent = (state.readerPad || 13) + " px";
+      if (gapEl) gapEl.textContent = Number(state.readerGap || 0.52).toFixed(2) + "x";
+    }
+
+    function syncStartTabUi() {
+      const curStart = state.startTab || "Bibliothek";
+      document.querySelectorAll("#start-tab-group [data-start-tab]").forEach(btn => {
+        btn.classList.toggle("active", btn.getAttribute("data-start-tab") === curStart);
+      });
+      const hintEl = document.getElementById("start-tab-hint");
+      if (hintEl) {
+        hintEl.textContent = `Beim Start öffnet sich zuerst: ${curStart}.`;
+      }
+    }
+
+    function syncTranslatorMetaLabel() {
+      const toLang = document.getElementById("tr-to")?.value || "es";
+      const langNames = { es: "Español", de: "Deutsch", en: "English" };
+      const metaEl = document.getElementById("tr-meta-label");
+      if (metaEl) {
+        metaEl.textContent = `Übersetzung (${langNames[toLang] || toLang}) · Online`;
+      }
+    }
+
+    function applyTheme() {
+      document.body.setAttribute("data-theme", state.theme || "dark");
+      document.documentElement.style.setProperty("--accent", state.accent);
+      document.documentElement.style.setProperty("--ui-weight", String(state.fontWeight || "400"));
+      const hex = String(state.accent || "#9c4665").replace("#", "");
+      if (hex.length === 6) {
+        const r = parseInt(hex.slice(0, 2), 16);
+        const g = parseInt(hex.slice(2, 4), 16);
+        const b = parseInt(hex.slice(4, 6), 16);
+        document.documentElement.style.setProperty("--accent-soft", `rgba(${r}, ${g}, ${b}, 0.2)`);
+      }
+      document.body.style.fontFamily = state.fontFamily;
+      document.documentElement.style.setProperty("--reader-font", state.fontFamily);
+      document.documentElement.style.setProperty("--radius", (state.radius || 16) + "px");
+      const rLabel = document.getElementById("radius-label");
+      const rRange = document.getElementById("radius-range");
+      if (rLabel) rLabel.textContent = state.radius || 16;
+      if (rRange) rRange.value = state.radius || 16;
+
+      const fwSel = document.getElementById("font-weight-select");
+      if (fwSel) fwSel.value = String(state.fontWeight || "400");
+
+      const rdbSel = document.getElementById("reader-db-select");
+      if (rdbSel) rdbSel.value = state.readerDb === "de" ? "de" : "es";
+
+      const rateVal = Number(state.speechRate || 1.0).toFixed(1);
+      const rateLabel = document.getElementById("tts-rate-label");
+      const rateRange = document.getElementById("tts-rate-range");
+      if (rateLabel) rateLabel.textContent = rateVal;
+      if (rateRange) rateRange.value = rateVal;
+
+      document.querySelectorAll("#theme-grid .theme-chip").forEach(btn => {
+        btn.classList.toggle("active", btn.getAttribute("data-theme-val") === (state.theme || "dark"));
+      });
+      document.querySelectorAll("#accent-list .swatch").forEach(sw => {
+        sw.classList.toggle("active", (sw.getAttribute("data-color") || "").toLowerCase() === (state.accent || "").toLowerCase());
+      });
+
+      syncStartTabUi();
+      syncTranslatorMetaLabel();
+      applyReaderPaperVars();
+      updateTopTitle();
+    }
+
+    function updateTopTitle() {
+      const el = document.getElementById("screen-title");
+      if (!el) return;
+      el.textContent = state.activeTab;
+      el.style.textAlign = "left";
+    }
+
+    function loadVoices() {
+      const sel = document.getElementById("tts-voice-select");
+      if (!sel || !window.speechSynthesis) return;
+      const voices = window.speechSynthesis.getVoices() || [];
+      const prev = state.voiceName || "";
+      sel.innerHTML = `<option value="">Standard (nach Sprache)</option>` +
+        voices.map(v => `<option value="${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`).join("");
+      if (prev) sel.value = prev;
+    }
+
+    function speakNow(text, langHint) {
+      const clean = String(text || "").trim();
+      if (!clean) return;
+      const b = bridge();
+      const rate = Number(state.speechRate || 1.0);
+      if (b && typeof b.speakText === "function") {
+        try { b.speakText(clean, langHint || "es", rate); return; } catch (e) {}
+      }
+      if (!window.speechSynthesis) { toast("Sprachausgabe auf diesem Gerät nicht verfügbar"); return; }
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(clean);
+      u.rate = rate;
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (state.voiceName) {
+        const chosen = voices.find(v => v.name === state.voiceName);
+        if (chosen) u.voice = chosen;
+      }
+      if (!u.voice && langHint) {
+        const prefix = String(langHint).slice(0, 2).toLowerCase();
+        const match = voices.find(v => (v.lang || "").toLowerCase().startsWith(prefix));
+        if (match) { u.voice = match; u.lang = match.lang; }
+      }
+      window.speechSynthesis.speak(u);
+    }
+
+    /* Nur Online-Übersetzung über Web-APIs + Mehrere Bedeutungen und Nuancen */
+    let lastTranslationPair = { src: "", dst: "", from: "de", to: "es", srcIpa: "", dstIpa: "", options: [] };
+
+    function normalizeVariantItem(val) {
+      return String(val || "").replace(/\s+/g, " ").trim();
+    }
+
+    function isMultiWordSentence(text) {
+      const clean = String(text || "").replace(/\s+/g, " ").trim();
+      if (!clean) return false;
+      const words = clean.split(/\s+/).filter(Boolean);
+      return words.length >= 2 || /[.!?;:…—–]/.test(clean.slice(0, -1));
+    }
+
+    function inferMeaningForTerm(termWord, sourceText, fromLang, toLang) {
+      const w = normalizeVariantItem(termWord);
+      const low = w.toLowerCase().replace(/^(der|die|das|el|la|los|las|un|una)\s+/i, "").trim();
+      const srcLow = normalizeVariantItem(sourceText).toLowerCase().replace(/^(der|die|das|el|la|los|las|un|una)\s+/i, "").trim();
+
+      if (fromLang === "de" && toLang === "es") {
+        const list = DE_TO_ES_LEXICON[srcLow] || [];
+        const found = list.find(item => item.word.toLowerCase().endsWith(low) || item.word.toLowerCase() === w.toLowerCase());
+        if (found && found.meaning) return found.meaning;
+        return "Bedeutungsvariante im Spanischen (Kontext / Nuance)";
+      }
+
+      if (fromLang === "es" && toLang === "de") {
+        const list = ES_TO_DE_LEXICON[srcLow] || [];
+        const found = list.find(item => item.word.toLowerCase().endsWith(low) || item.word.toLowerCase() === w.toLowerCase());
+        if (found && found.meaning) return found.meaning;
+        return "Deutsche Bedeutungsvariante im Kontext";
+      }
+
+      return "Kontextuelle Übersetzungsvariante";
+    }
+
+    function splitTextIntoChunks(text, maxLen = 420) {
+      const normalized = String(text || "").replace(/\r\n/g, "\n").replace(/\s+/g, " ").trim();
+      if (!normalized) return [];
+      if (normalized.length <= maxLen) return [normalized];
+      const sentenceParts = normalized.match(/[^.!?…]+[.!?…]*\s*/g) || [normalized];
+      const chunks = [];
+      let current = "";
+      for (const rawPart of sentenceParts) {
+        const part = rawPart.trim();
+        if (!part) continue;
+        if (part.length > maxLen) {
+          if (current) { chunks.push(current.trim()); current = ""; }
+          const words = part.split(/\s+/);
+          let wordBuf = "";
+          for (const w of words) {
+            const candidate = wordBuf ? (wordBuf + " " + w) : w;
+            if (candidate.length <= maxLen) {
+              wordBuf = candidate;
+            } else {
+              if (wordBuf) chunks.push(wordBuf);
+              wordBuf = w.length > maxLen ? w.slice(0, maxLen) : w;
+            }
+          }
+          if (wordBuf) current = wordBuf;
+          continue;
+        }
+        const merged = current ? (current + " " + part) : part;
+        if (merged.length <= maxLen) current = merged;
+        else { if (current) chunks.push(current.trim()); current = part; }
+      }
+      if (current) chunks.push(current.trim());
+      return chunks.length ? chunks : [normalized];
+    }
+
+    async function translateSingleChunkOnline(chunk, fromLang, toLang) {
+      const q = encodeURIComponent(chunk);
+      const pair = encodeURIComponent(fromLang + "|" + toLang);
+      let chunkTr = "";
+      let googleJson = null;
+
+      try {
+        const r2 = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(fromLang)}&tl=${encodeURIComponent(toLang)}&dt=t&dt=bd&dt=at&dt=ss&q=${q}`);
+        if (r2.ok) {
+          const j2 = await r2.json();
+          googleJson = j2;
+          if (Array.isArray(j2) && Array.isArray(j2[0])) {
+            const gPrimary = j2[0].map(p => Array.isArray(p) ? p[0] : "").join("").trim();
+            if (gPrimary) chunkTr = gPrimary;
+          }
+        }
+      } catch (e) {}
+
+      if (!chunkTr) {
+        try {
+          const r1 = await fetch(`https://api.mymemory.translated.net/get?q=${q}&langpair=${pair}`);
+          if (r1.ok) {
+            const j1 = await r1.json();
+            const t1 = j1?.responseData?.translatedText ? String(j1.responseData.translatedText).trim() : "";
+            if (t1 && !/MYMEMORY WARNING/i.test(t1)) {
+              chunkTr = t1;
+            }
+          }
+        } catch (e) {}
+      }
+
+      return { tr: chunkTr, googleJson };
+    }
+
+    function parseTargetOptionsFromGoogle(j2, primaryTr, originalText, fromLang, toLang) {
+      const options = [];
+      const seen = new Set();
+      const srcLow = normalizeVariantItem(originalText).toLowerCase();
+
+      function pushOpt(rawWord, rawMeaning) {
+        const w = normalizeVariantItem(rawWord);
+        if (!w) return;
+        const k = w.toLowerCase();
+        if (k === srcLow || seen.has(k)) return;
+        seen.add(k);
+        const cleanMeaning = normalizeVariantItem(rawMeaning) || inferMeaningForTerm(w, originalText, fromLang, toLang);
+        options.push({ word: w, meaning: cleanMeaning });
+      }
+
+      const cleanSrcKey = srcLow.replace(/^(der|die|das|el|la|los|las|un|una)\s+/i, "").trim();
+      const curated = fromLang === "de" && toLang === "es"
+        ? (DE_TO_ES_LEXICON[cleanSrcKey] || [])
+        : (fromLang === "es" && toLang === "de" ? (ES_TO_DE_LEXICON[cleanSrcKey] || []) : []);
+      curated.forEach(c => pushOpt(c.word, c.meaning));
+
+      if (primaryTr) pushOpt(primaryTr, "");
+
+      if (Array.isArray(j2) && Array.isArray(j2[1])) {
+        j2[1].forEach(posBlock => {
+          if (!Array.isArray(posBlock)) return;
+          const entries = Array.isArray(posBlock[2]) ? posBlock[2] : [];
+          entries.forEach(entry => {
+            if (!Array.isArray(entry) || options.length >= 8) return;
+            const term = normalizeVariantItem(entry[0]);
+            if (!term) return;
+            const ctxHints = Array.isArray(entry[1])
+              ? entry[1].map(normalizeVariantItem).filter(Boolean).slice(0, 4)
+              : [];
+            const detail = ctxHints.length
+              ? `Bedeutungen / Kontext: ${ctxHints.join(", ")}`
+              : inferMeaningForTerm(term, originalText, fromLang, toLang);
+            pushOpt(term, detail);
+          });
+        });
+      }
+
+      return options;
+    }
+
+    async function runTranslateOnline(inputText, fromLang, toLang) {
+      const txt = String(inputText || "").replace(/\r\n/g, "\n").trim();
+      if (!txt) return { tr: "", options: [], srcIpa: "", dstIpa: "", onlineError: false };
+
+      const sentenceMode = isMultiWordSentence(txt);
+      const srcIpa = sentenceMode ? "" : buildTranscription(txt, fromLang);
+      const low = normalizeVariantItem(txt).toLowerCase();
+      const key = `online|${fromLang}|${toLang}|${low}`;
+
+      let tr = "";
+      let options = [];
+      let onlineError = false;
+
+      if (sentenceMode) {
+        const chunks = splitTextIntoChunks(txt, 420);
+        const translatedChunks = [];
+        for (const ch of chunks) {
+          const partRes = await translateSingleChunkOnline(ch, fromLang, toLang);
+          if (!partRes.tr) onlineError = true;
+          translatedChunks.push(partRes.tr || ch);
+        }
+        tr = translatedChunks.join(" ").replace(/\s+([,.!?;:¿¡])/g, "$1").trim();
+        options = [];
+      } else {
+        const singleRes = await translateSingleChunkOnline(txt.slice(0, 450), fromLang, toLang);
+        tr = singleRes.tr;
+        if (!tr) onlineError = true;
+        if (singleRes.googleJson) {
+          options = parseTargetOptionsFromGoogle(singleRes.googleJson, tr || txt, txt, fromLang, toLang);
+        }
+        const cleanKey = low.replace(/^(der|die|das|el|la|los|las|un|una)\s+/i, "").trim();
+        const curated = fromLang === "de" && toLang === "es"
+          ? (DE_TO_ES_LEXICON[cleanKey] || [])
+          : (fromLang === "es" && toLang === "de" ? (ES_TO_DE_LEXICON[cleanKey] || []) : []);
+        if (!tr && curated.length) tr = curated[0].word;
+        if (!options.length && curated.length) options = [...curated];
+        if (tr && !options.some(o => o.word.toLowerCase() === tr.toLowerCase()) && tr.toLowerCase() !== low) {
+          options.unshift({ word: tr, meaning: inferMeaningForTerm(tr, txt, fromLang, toLang) });
+        }
+      }
+
+      const finalTr = tr || (state.cache[key] && state.cache[key].tr) || txt;
+      if (tr) {
+        state.cache[key] = { tr: finalTr, options };
+        saveAll();
+      }
+
+      return {
+        tr: finalTr,
+        options,
+        srcIpa,
+        dstIpa: sentenceMode ? "" : buildTranscription(finalTr, toLang),
+        onlineError: onlineError && !tr
+      };
+    }
+
+    function pushRecentTranslation(src, dst) {
+      if (!src || !dst || dst === "Übersetze online...") return;
+      const compactSrc = src.length > 60 ? src.slice(0, 57) + "…" : src;
+      const compactDst = dst.length > 70 ? dst.slice(0, 67) + "…" : dst;
+      state.recentTranslations = [
+        { src: compactSrc, dst: compactDst, fullDst: dst },
+        ...(state.recentTranslations || []).filter(x => !(x.src === compactSrc && x.dst === compactDst))
+      ].slice(0, 5);
+      saveAll();
+      renderRecentTranslations();
+    }
+
+    function renderRecentTranslations() {
+      const list = document.getElementById("tr-recent-list");
+      if (!list) return;
+      const items = state.recentTranslations || [];
+      if (!items.length) {
+        list.innerHTML = `<div style="font-size:12px;color:var(--text-muted);">Noch keine letzten Übersetzungen</div>`;
+        return;
+      }
+      list.innerHTML = items.map(it =>
+        `<button class="recent-chip" data-copy="${esc(it.fullDst || it.dst)}" type="button"><span>${esc(it.src)}</span> → <span>${esc(it.dst)}</span></button>`
+      ).join("");
+      list.querySelectorAll(".recent-chip").forEach(btn => {
+        btn.onclick = () => copyTextToClipboard(btn.getAttribute("data-copy") || "");
+      });
+    }
+
+    function renderTargetOptions(options, activeTr, fromLang, toLang, sourceText) {
+      const slashEl = document.getElementById("tr-slash-summary");
+      const listEl = document.getElementById("tr-sense-groups");
+      if (!slashEl || !listEl) return;
+
+      const opts = Array.isArray(options) ? options.filter(o => o && o.word) : [];
+      if (!opts.length) {
+        slashEl.style.display = "none";
+        slashEl.textContent = "";
+        listEl.style.display = "none";
+        listEl.innerHTML = "";
+        return;
+      }
+
+      const formattedList = opts.map(o => formatTermWithGermanGender(o.word, fromLang, toLang));
+      if (opts.length > 1) {
+        slashEl.style.display = "";
+        slashEl.textContent = formattedList.map(f => f.label).join(" / ");
+      } else {
+        slashEl.style.display = "none";
+        slashEl.textContent = "";
+      }
+
+      listEl.style.display = "";
+      listEl.innerHTML = opts.map((o, idx) => {
+        const fmt = formattedList[idx];
+        const ipa = buildTranscription(o.word, toLang);
+        const meaningText = normalizeVariantItem(o.meaning) || inferMeaningForTerm(o.word, sourceText, fromLang, toLang);
+        const isActive = normalizeVariantItem(o.word).toLowerCase() === normalizeVariantItem(activeTr).toLowerCase();
+        return `
+          <div class="alt-option-card ${isActive ? "active" : ""}" data-variant="${esc(o.word)}">
+            <div class="alt-option-head">
+              <div class="row" style="gap:6px;">
+                <span class="alt-option-word">${esc(fmt.label)}</span>
+                ${ipa ? `<span class="alt-option-ipa">${esc(ipa)}</span>` : ""}
+              </div>
+              ${fmt.gender ? `<span class="alt-option-gender">${esc(fmt.gender)}</span>` : ""}
+            </div>
+            <div class="alt-option-meaning">${esc(meaningText)}</div>
+          </div>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll(".alt-option-card").forEach(card => {
+        card.onclick = () => {
+          const chosen = card.getAttribute("data-variant") || "";
+          if (!chosen) return;
+          const fmt = formatTermWithGermanGender(chosen, fromLang, toLang);
+          document.getElementById("tr-output").textContent = fmt.label;
+          const ipa = buildTranscription(chosen, toLang);
+          document.getElementById("tr-ipa-line").textContent = ipa;
+          lastTranslationPair.dst = fmt.label;
+          lastTranslationPair.dstIpa = ipa;
+          listEl.querySelectorAll(".alt-option-card").forEach(c => {
+            c.classList.toggle("active", normalizeVariantItem(c.getAttribute("data-variant")).toLowerCase() === chosen.toLowerCase());
+          });
+          copyTextToClipboard(fmt.label);
+          speakNow(chosen, toLang);
+        };
+      });
+    }
+
+    let autoTranslateTimer = null;
+    async function runAutoTranslate() {
+      const src = document.getElementById("tr-input").value.trim();
+      const from = document.getElementById("tr-from").value;
+      const to = document.getElementById("tr-to").value;
+      const outEl = document.getElementById("tr-output");
+      const extraEl = document.getElementById("tr-num-extra");
+
+      syncTranslatorMetaLabel();
+
+      if (!src) {
+        outEl.textContent = "Text oben eingeben";
+        document.getElementById("tr-src-ipa").textContent = "";
+        document.getElementById("tr-ipa-line").textContent = "";
+        extraEl.style.display = "none";
+        extraEl.textContent = "";
+        renderTargetOptions([], "", from, to, "");
+        return;
+      }
+
+      outEl.textContent = "Übersetze online...";
+      const res = await runTranslateOnline(src, from, to);
+      const mainFmt = formatTermWithGermanGender(res.tr, from, to);
+      outEl.textContent = mainFmt.label;
+      document.getElementById("tr-src-ipa").textContent = res.srcIpa;
+      document.getElementById("tr-ipa-line").textContent = res.dstIpa;
+      if (res.onlineError) {
+        extraEl.style.display = "";
+        extraEl.textContent = "Online-Verbindung derzeit nicht erreichbar.";
+      } else {
+        extraEl.style.display = "none";
+        extraEl.textContent = "";
+      }
+      renderTargetOptions(res.options, res.tr, from, to, src);
+      lastTranslationPair = {
+        src,
+        dst: mainFmt.label,
+        from,
+        to,
+        srcIpa: res.srcIpa,
+        dstIpa: res.dstIpa,
+        options: res.options || []
+      };
+      pushRecentTranslation(src, mainFmt.label);
+    }
+
+    function scheduleAutoTranslate() {
+      clearTimeout(autoTranslateTimer);
+      autoTranslateTimer = setTimeout(runAutoTranslate, 220);
+    }
+
+    function addHistoryItem(src, dst) {
+      if (!src || !dst) return;
+      state.history.unshift({
+        src,
+        dst,
+        date: todayDateStr(),
+        at: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      });
+      state.history = state.history.slice(0, 120);
+      saveAll();
+      renderHistoryModal();
+    }
+
+    function renderHistoryModal() {
+      const pillsEl = document.getElementById("history-date-pills");
+      const listEl = document.getElementById("tr-history-list");
+      if (!pillsEl || !listEl) return;
+
+      const dates = ["Alle", ...Array.from(new Set(state.history.map(h => h.date || todayDateStr())))];
+      if (!dates.includes(state.historyDateFilter)) state.historyDateFilter = "Alle";
+
+      pillsEl.innerHTML = dates.map(dt =>
+        `<button class="pill ${state.historyDateFilter === dt ? "active" : ""}" data-hdate="${esc(dt)}" type="button">${esc(dt)}</button>`
+      ).join("");
+      pillsEl.querySelectorAll("[data-hdate]").forEach(btn => {
+        btn.onclick = () => { state.historyDateFilter = btn.getAttribute("data-hdate"); renderHistoryModal(); };
+      });
+
+      const shown = state.history.filter(h => state.historyDateFilter === "Alle" || (h.date || todayDateStr()) === state.historyDateFilter);
+      if (!shown.length) {
+        listEl.innerHTML = `<div class="card" style="color:var(--text-muted);">Keine Einträge für dieses Datum</div>`;
+        return;
+      }
+
+      listEl.innerHTML = shown.map(h =>
+        `<div class="card" style="padding:10px;margin-bottom:8px;">
+          <div style="font-size:11px;color:var(--text-muted);margin-bottom:3px;">${esc(h.date || todayDateStr())} · ${esc(h.at || "")}</div>
+          <div style="font-size:14px;font-weight:400;">${esc(h.src)}</div>
+          <div style="font-size:14px;font-weight:400;margin-top:2px;">${esc(h.dst)}</div>
+        </div>`
+      ).join("");
+    }
+
+    /* Gespiegelte Wiederholung: Spanisch <-> Deutsch */
+    function addPairToReview(esText, deText, noteText) {
+      const cleanEs = String(esText || "").trim();
+      const cleanDe = String(deText || "").trim();
+      if (!cleanEs || !cleanDe || cleanEs.toLowerCase() === cleanDe.toLowerCase()) {
+        toast("Spanisch und Deutsch werden benötigt");
+        return;
+      }
+      const existing = (state.reviewCards || []).find(
+        c => c.es.toLowerCase() === cleanEs.toLowerCase() && c.de.toLowerCase() === cleanDe.toLowerCase()
+      );
+      if (existing) {
+        state.learnedIds = (state.learnedIds || []).filter(id => id !== existing.id);
+        if (!state.reviewIds.includes(existing.id)) state.reviewIds.push(existing.id);
+        saveAll();
+        toast("Bereits in der Wiederholung vorhanden");
+        if (state.activeTab === "Wiederholung") renderReview();
+        return;
+      }
+      const newCard = {
+        id: "rev_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
+        es: cleanEs,
+        de: cleanDe,
+        ipa: buildTranscription(cleanEs, "es"),
+        note: noteText || "Aus Übersetzung hinzugefügt"
+      };
+      state.reviewCards.unshift(newCard);
+      state.reviewIds.unshift(newCard.id);
+      saveAll();
+      toast("Zur gespiegelten Wiederholung hinzugefügt");
+      if (state.activeTab === "Wiederholung") renderReview();
+    }
+
+    function addFromTranslatorToReview() {
+      const src = (lastTranslationPair.src || document.getElementById("tr-input").value || "").trim();
+      const dst = (lastTranslationPair.dst || document.getElementById("tr-output").textContent || "").trim();
+      if (!src || !dst || dst === "Übersetze online..." || dst === "Text oben eingeben") {
+        toast("Zuerst einen Text übersetzen");
+        return;
+      }
+      const fromLang = lastTranslationPair.from || document.getElementById("tr-from").value;
+      const toLang = lastTranslationPair.to || document.getElementById("tr-to").value;
+      const activeOpt = (lastTranslationPair.options || []).find(
+        o => normalizeVariantItem(o.word).toLowerCase() === normalizeVariantItem(dst).toLowerCase()
+      );
+      const note = activeOpt && activeOpt.meaning ? activeOpt.meaning : "";
+
+      if (fromLang === "es" && toLang === "de") {
+        addPairToReview(src, dst, note);
+      } else if (fromLang === "de" && toLang === "es") {
+        addPairToReview(dst, src, note);
+      } else {
+        addPairToReview(src, dst, note);
+      }
+    }
+
+    function getReviewItems() {
+      const learnedSet = new Set(state.learnedIds || []);
+      return (state.reviewCards || []).filter(c => !learnedSet.has(c.id));
+    }
+
+    function resolveCardSides(card, idx) {
+      const dir = state.revDirection || "mirror";
+      let askEs = true;
+      if (dir === "es2de") {
+        askEs = true;
+      } else if (dir === "de2es") {
+        askEs = false;
+      } else {
+        askEs = (idx % 2 === 0);
+      }
+      if (askEs) {
+        return {
+          badge: "Spanisch → Deutsch (Deutsch erinnern)",
+          front: card.es,
+          back: card.de,
+          ipa: card.ipa || buildTranscription(card.es, "es") || "",
+          speakLang: "es",
+          speakText: card.es
+        };
+      }
+      return {
+        badge: "Deutsch → Spanisch (Spanisch erinnern)",
+        front: card.de,
+        back: card.es,
+        ipa: card.ipa || buildTranscription(card.es, "es") || "",
+        speakLang: "de",
+        speakText: card.de
+      };
+    }
+
+    function markCardLearned(cardId) {
+      if (!cardId) return;
+      if (!(state.learnedIds || []).includes(cardId)) {
+        state.learnedIds.push(cardId);
+      }
+      state.revFlipped = false;
+      saveAll();
+      renderReview();
+      toast("Als gelernt markiert");
+    }
+
+    function renderReview() {
+      document.querySelectorAll(".rev-dir-pill").forEach(p => {
+        p.classList.toggle("active", p.getAttribute("data-dir") === state.revDirection);
+      });
+      document.getElementById("rev-mode-cards-btn").classList.toggle("active", state.revMode === "cards");
+      document.getElementById("rev-mode-list-btn").classList.toggle("active", state.revMode === "list");
+
+      const items = getReviewItems();
+      const cardsView = document.getElementById("rev-cards-view");
+      const listView = document.getElementById("rev-list-view");
+      const learnedBtn = document.getElementById("fc-learned-btn");
+
+      if (state.revMode === "list") {
+        cardsView.style.display = "none";
+        listView.style.display = "";
+        if (!items.length) {
+          listView.innerHTML = `<div class="card" style="color:var(--text-muted);">Keine offenen Karten mehr. Füge neue Übersetzungen mit «+ Wiederholung» hinzu.</div>`;
+          return;
+        }
+        listView.innerHTML = items.map((it, idx) => {
+          const sides = resolveCardSides(it, idx);
+          return `<div class="word-card">
+            <div class="word-card-top">
+              <div class="word-card-main">
+                <div class="row" style="gap:6px;margin-bottom:2px;">
+                  <span class="level-badge">${esc(sides.badge)}</span>
+                </div>
+                <div style="font-size:15px;font-weight:500;">${esc(it.es)} ↔ ${esc(it.de)}</div>
+                ${it.note ? `<div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${esc(it.note)}</div>` : ""}
+              </div>
+              <div class="word-card-actions">
+                <button class="btn rev-speak-es" data-es="${esc(it.es)}" type="button">ES</button>
+                <button class="btn rev-mark-learned" data-id="${esc(it.id)}" type="button">Gelernt</button>
+              </div>
+            </div>
+          </div>`;
+        }).join("");
+        listView.querySelectorAll(".rev-speak-es").forEach(btn => {
+          btn.onclick = () => speakNow(btn.getAttribute("data-es") || "", "es");
+        });
+        listView.querySelectorAll(".rev-mark-learned").forEach(btn => {
+          btn.onclick = () => markCardLearned(btn.getAttribute("data-id"));
+        });
+        return;
+      }
+
+      cardsView.style.display = "";
+      listView.style.display = "none";
+      if (!items.length) {
+        if (learnedBtn) learnedBtn.disabled = true;
+        document.getElementById("fc-dir-badge").textContent = "Wiederholung";
+        document.getElementById("fc-counter").textContent = "Alle Karten gelernt";
+        document.getElementById("fc-front").textContent = "—";
+        document.getElementById("fc-ipa").textContent = "";
+        document.getElementById("fc-back").textContent = "Füge Wörter oder Sätze aus dem Übersetzer oder Buch hinzu";
+        return;
+      }
+
+      if (learnedBtn) learnedBtn.disabled = false;
+      const idx = ((state.revIndex % items.length) + items.length) % items.length;
+      const cur = items[idx];
+      const sides = resolveCardSides(cur, idx);
+      document.getElementById("fc-dir-badge").textContent = sides.badge;
+      document.getElementById("fc-counter").textContent = `Karte ${idx + 1} von ${items.length} · Tippen zum Umdrehen`;
+      document.getElementById("fc-front").textContent = sides.front;
+      document.getElementById("fc-ipa").textContent = sides.ipa;
+      document.getElementById("fc-back").textContent = state.revFlipped ? sides.back : "Antwort verborgen";
+    }
+
+    function htmlToCleanText(raw) {
+      let s = String(raw || "");
+      s = s.replace(/<style[\s\S]*?<\/style>/gi, " ")
+           .replace(/<script[\s\S]*?<\/script>/gi, " ")
+           .replace(/<(?:br|\/p|\/div|\/h[1-6]|\/li|\/tr)[^>]*>/gi, "\n")
+           .replace(/<[^>]+>/g, " ");
+      const tmp = document.createElement("textarea");
+      tmp.innerHTML = s;
+      return tmp.value
+        .replace(/\u00a0/g, " ")
+        .replace(/[ \t]+/g, " ")
+        .replace(/\n[ \t]+/g, "\n")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim();
+    }
+
+    function extractChaptersPreserveTitles(plainText, fallbackTitle) {
+      const text = String(plainText || "").replace(/\r\n/g, "\n").trim();
+      if (!text) return [{ title: fallbackTitle, text: "" }];
+      const chSize = 4800;
+      const parts = [];
+      for (let i = 0; i < text.length; i += chSize) {
+        parts.push({ title: fallbackTitle, text: text.slice(i, i + chSize) });
+      }
+      return parts.length ? parts : [{ title: fallbackTitle, text }];
+    }
+
+    function currentBook() {
+      return state.books.find(b => b.id === state.currentBookId && !b.deletedAt) || null;
+    }
+
+    function computeFixedPageCardHeight() {
+      const vh = window.innerHeight || 760;
+      const topBarH = document.querySelector(".topbar")?.getBoundingClientRect().height || 46;
+      const topPanelH = document.getElementById("reader-top-panel")?.getBoundingClientRect().height || 78;
+      const settingsOpen = document.getElementById("reader-settings-panel")?.style.display !== "none";
+      const settingsH = settingsOpen ? (document.getElementById("reader-settings-panel")?.getBoundingClientRect().height || 240) : 0;
+      const pagerBarH = document.getElementById("reader-pager-bar")?.getBoundingClientRect().height || 42;
+      const bottomIslandH = document.getElementById("bottom-island")?.getBoundingClientRect().height || 48;
+      return Math.max(190, Math.floor(vh - topBarH - topPanelH - settingsH - pagerBarH - bottomIslandH - 30));
+    }
+
+    function paginateIntoFixedBox(chapterObj, pageIndex, cardHeightPx) {
+      const text = String(chapterObj?.text || "").replace(/\r\n/g, "\n").trim();
+      const chTitle = String(chapterObj?.title || "").trim();
+      const padV = (Number(state.readerPad) || 13) * 2;
+      const innerMaxH = Math.max(120, cardHeightPx - padV - 4);
+      if (!text) return { pages: [""], pageIdx: 0, totalPages: 1, html: "" };
+
+      const bodyEl = document.getElementById("reader-body");
+      const titleHtml = chTitle ? `<div class="reader-chapter-title">${esc(chTitle)}</div>` : "";
+      const probe = document.createElement("div");
+      probe.className = "reader-box";
+      probe.style.position = "absolute";
+      probe.style.left = "-9999px";
+      probe.style.top = "0";
+      probe.style.width = (bodyEl.clientWidth || Math.max(240, (window.innerWidth || 380) - 52)) + "px";
+      probe.style.visibility = "hidden";
+      document.body.appendChild(probe);
+
+      const paragraphs = text.split(/\n+/).map(p => p.trim()).filter(Boolean);
+      const pagesHtml = [];
+      let curPageHtml = titleHtml;
+      let hasBodyOnPage = false;
+
+      function fits(html) {
+        probe.innerHTML = html;
+        return probe.scrollHeight <= innerMaxH;
+      }
+
+      for (let p = 0; p < paragraphs.length; p++) {
+        const words = paragraphs[p].split(/\s+/).filter(Boolean);
+        let bufWords = [];
+        for (let w = 0; w < words.length; w++) {
+          const candidateWords = [...bufWords, words[w]].join(" ");
+          const trial = curPageHtml + `<p>${esc(candidateWords)}</p>`;
+          if (fits(trial)) {
+            bufWords.push(words[w]);
+            hasBodyOnPage = true;
+          } else {
+            if (bufWords.length > 0) {
+              curPageHtml = curPageHtml + `<p>${esc(bufWords.join(" "))}</p>`;
+              bufWords = [];
+            }
+            if (hasBodyOnPage) {
+              pagesHtml.push(curPageHtml);
+              curPageHtml = "";
+              hasBodyOnPage = false;
+              w--;
+            } else {
+              curPageHtml = `<p>${esc(words[w])}</p>`;
+              hasBodyOnPage = true;
+            }
+          }
+        }
+        if (bufWords.length > 0) {
+          const appended = curPageHtml + `<p>${esc(bufWords.join(" "))}</p>`;
+          if (fits(appended)) {
+            curPageHtml = appended;
+            hasBodyOnPage = true;
+          } else if (hasBodyOnPage) {
+            pagesHtml.push(curPageHtml);
+            curPageHtml = `<p>${esc(bufWords.join(" "))}</p>`;
+            hasBodyOnPage = true;
+          } else {
+            curPageHtml = appended;
+            hasBodyOnPage = true;
+          }
+        }
+      }
+
+      if (curPageHtml) pagesHtml.push(curPageHtml);
+      document.body.removeChild(probe);
+
+      const finalPages = pagesHtml.length ? pagesHtml : [titleHtml];
+      const clampedIdx = Math.min(Math.max(0, Number(pageIndex) || 0), finalPages.length - 1);
+      return { pages: finalPages, pageIdx: clampedIdx, totalPages: finalPages.length, html: finalPages[clampedIdx] };
+    }
+
+    function daysLeftInTrash(bk) {
+      const remMs = TRASH_MS - (Date.now() - Number(bk.deletedAt || Date.now()));
+      return Math.max(0, Math.ceil(remMs / (24 * 60 * 60 * 1000)));
+    }
+
+    function isBookRead(bk) {
+      if (!bk) return false;
+      return Boolean(bk.read) || Boolean(bk.readDone) || Number(bk.progress || 0) >= 100;
+    }
+
+    function renderBookshelf() {
+      purgeExpiredTrashBooks();
+      document.getElementById("bookshelf-view").style.display = "";
+      document.getElementById("reader-view").style.display = "none";
+      document.getElementById("selection-bar").classList.remove("open");
+
+      const activeBooks = state.books.filter(bk => !bk.deletedAt);
+      const trashBooks = state.books.filter(bk => !!bk.deletedAt);
+
+      const statusPills = [
+        { key: "all", label: `Alle (${activeBooks.length})` },
+        { key: "unread", label: "Ungelesen" },
+        { key: "read", label: "Gelesen" },
+        { key: "trash", label: `Papierkorb (${trashBooks.length})` }
+      ];
+
+      const fp = document.getElementById("book-filter-pills");
+      fp.innerHTML = statusPills.map(p =>
+        `<button class="pill ${state.bookFilter === p.key ? "active" : ""}" data-bf="${esc(p.key)}" type="button">${esc(p.label)}</button>`
+      ).join("");
+      fp.querySelectorAll("[data-bf]").forEach(btn => {
+        btn.onclick = () => { state.bookFilter = btn.getAttribute("data-bf"); renderBookshelf(); };
+      });
+
+      const lp = document.getElementById("book-level-pills");
+      const levelList = [
+        { key: "all", label: "Español · Alle Stufen" },
+        { key: "A1", label: "A1" },
+        { key: "A2", label: "A2" },
+        { key: "B1", label: "B1" },
+        { key: "Muttersprache", label: "Muttersprache" }
+      ];
+      lp.innerHTML = levelList.map(l =>
+        `<button class="pill ${state.bookLevelFilter === l.key ? "active" : ""}" data-bl="${esc(l.key)}" type="button">${esc(l.label)}</button>`
+      ).join("");
+      lp.querySelectorAll("[data-bl]").forEach(btn => {
+        btn.onclick = () => { state.bookLevelFilter = btn.getAttribute("data-bl"); renderBookshelf(); };
+      });
+
+      const isTrashView = state.bookFilter === "trash";
+      const sourceList = isTrashView ? trashBooks : activeBooks;
+      const shown = sourceList.filter(bk => {
+        if (state.bookLevelFilter !== "all" && (bk.level || "") !== state.bookLevelFilter) return false;
+        if (isTrashView) return true;
+        if (state.bookFilter === "unread") return !isBookRead(bk);
+        if (state.bookFilter === "read") return isBookRead(bk);
+        return true;
+      });
+
+      const list = document.getElementById("books-list");
+      if (!shown.length) {
+        list.innerHTML = `<div class="card" style="color:var(--text-muted);">${isTrashView ? "Papierkorb ist leer." : "Keine Bücher für diesen Filter. Oben rechts auf «+ Buch» tippen."}</div>`;
+        return;
+      }
+
+      list.innerHTML = shown.map(bk => {
+        const readFlag = isBookRead(bk);
+        const pct = readFlag ? 100 : Math.max(0, Math.min(99, Number(bk.progress || 0)));
+        const coverHtml = bk.cover
+          ? `<img class="book-cover-box" src="${esc(bk.cover)}" alt="" style="padding:0;" />`
+          : `<div class="book-cover-box">Español</div>`;
+        if (isTrashView) {
+          return `
+            <div class="book-card">
+              <div style="display:flex;gap:12px;align-items:flex-start;">
+                ${coverHtml}
+                <div style="flex:1;min-width:0;">
+                  <div style="font-size:15px;font-weight:500;">${esc(bk.title)}</div>
+                  <div style="font-size:12px;color:var(--text-muted);margin:2px 0 8px;">Löschung in ${daysLeftInTrash(bk)} Tagen</div>
+                  <div class="grid-2">
+                    <button class="btn restore-book-btn" data-bid="${esc(bk.id)}" type="button">Wiederherstellen</button>
+                    <button class="btn purge-book-btn" data-bid="${esc(bk.id)}" type="button">Löschen</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+        const chCount = Array.isArray(bk.chapters) ? bk.chapters.length : 1;
+        return `
+          <div class="book-card" data-open-bid="${esc(bk.id)}">
+            <div style="display:flex;gap:12px;align-items:flex-start;">
+              ${coverHtml}
+              <div style="flex:1;min-width:0;">
+                <div class="row" style="gap:6px;margin-bottom:2px;">
+                  <span style="font-size:15px;font-weight:500;">${esc(bk.title)}</span>
+                  ${bk.level ? `<span class="level-badge">${esc(bk.level)}</span>` : ""}
+                </div>
+                <div style="font-size:12px;color:var(--text-muted);margin:2px 0 4px;">
+                  ${esc(bk.author || "Lokale Datei")} · Español · ${chCount} Kap. · ${pct}%
+                </div>
+                ${bk.description ? `<div style="font-size:12px;color:var(--text-muted);margin-bottom:5px;line-height:1.35;">${esc(bk.description)}</div>` : ""}
+                <div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div>
+                <div class="book-card-secondary-actions" onclick="event.stopPropagation();">
+                  <button class="btn card-add-tag-btn" data-bid="${esc(bk.id)}" type="button">+ Tag</button>
+                  <button class="btn edit-book-btn" data-bid="${esc(bk.id)}" type="button">Bearbeiten</button>
+                </div>
+                <div class="book-card-toolbar" onclick="event.stopPropagation();">
+                  <button class="btn del-book-btn" data-bid="${esc(bk.id)}" type="button">Entfernen</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      list.querySelectorAll("[data-open-bid]").forEach(card => {
+        card.onclick = () => openReader(card.getAttribute("data-open-bid"));
+      });
+      list.querySelectorAll(".card-add-tag-btn").forEach(b => {
+        b.onclick = () => {
+          const bk = state.books.find(x => x.id === b.getAttribute("data-bid"));
+          if (!bk) return;
+          const tagInput = prompt("Neuen Tag eingeben:");
+          const cleanTag = String(tagInput || "").trim();
+          if (!cleanTag) return;
+          bk.tags = Array.from(new Set([...(bk.tags || []), cleanTag]));
+          saveAll();
+          renderBookshelf();
+          toast(`Tag «${cleanTag}» hinzugefügt`);
+        };
+      });
+      list.querySelectorAll(".edit-book-btn").forEach(b => {
+        b.onclick = () => {
+          const bk = state.books.find(x => x.id === b.getAttribute("data-bid"));
+          if (!bk) return;
+          editingBookId = bk.id;
+          draftEditCover = bk.cover || "";
+          document.getElementById("edit-book-title-input").value = bk.title || "";
+          document.getElementById("edit-book-author-input").value = bk.author || "";
+          document.getElementById("edit-book-pairing-input").value = bk.pairing || "";
+          document.getElementById("edit-book-tags-input").value = (bk.tags || []).join(", ");
+          document.getElementById("edit-book-desc-input").value = bk.description || "";
+          syncEditCoverPreview(draftEditCover);
+          editBookModal.classList.add("open");
+        };
+      });
+      list.querySelectorAll(".del-book-btn").forEach(b => {
+        b.onclick = () => {
+          const bk = state.books.find(x => x.id === b.getAttribute("data-bid"));
+          if (!bk) return;
+          bk.deletedAt = Date.now();
+          saveAll();
+          renderBookshelf();
+          toast("Buch für 10 Tage in den Papierkorb verschoben");
+        };
+      });
+      list.querySelectorAll(".restore-book-btn").forEach(b => {
+        b.onclick = () => {
+          const bk = state.books.find(x => x.id === b.getAttribute("data-bid"));
+          if (!bk) return;
+          bk.deletedAt = null;
+          saveAll();
+          renderBookshelf();
+          toast("Buch wiederhergestellt");
+        };
+      });
+      list.querySelectorAll(".purge-book-btn").forEach(b => {
+        b.onclick = () => {
+          state.books = state.books.filter(x => x.id !== b.getAttribute("data-bid"));
+          saveAll();
+          renderBookshelf();
+          toast("Buch gelöscht");
+        };
+      });
+    }
+
+    function openReader(bookId) {
+      state.currentBookId = bookId;
+      saveAll();
+      document.getElementById("bookshelf-view").style.display = "none";
+      document.getElementById("reader-view").style.display = "";
+      document.getElementById("reader-edit-panel").style.display = "none";
+      document.getElementById("reader-bookmarks-panel").style.display = "none";
+      document.getElementById("reader-settings-panel").style.display = "none";
+      renderReader();
+    }
+
+    function computeBookProgress(bk, chIdx, pIdx, pagesCount) {
+      const chapters = bk.chapters || [];
+      const chLengths = chapters.map(c => Math.max(1, String(c.text || "").length));
+      const totalLen = chLengths.reduce((a, b) => a + b, 0);
+      const prevLen = chLengths.slice(0, chIdx).reduce((a, b) => a + b, 0);
+      const curFraction = pagesCount > 0 ? ((pIdx + 1) / pagesCount) : 1;
+      return Math.max(0, Math.min(100, Math.round(((prevLen + chLengths[chIdx] * curFraction) / totalLen) * 100)));
+    }
+
+    function renderBookmarksList(bk) {
+      const listEl = document.getElementById("reader-bookmarks-list");
+      const bms = bk.bookmarks || [];
+      if (!bms.length) {
+        listEl.innerHTML = `<div style="font-size:12px;color:var(--text-muted);">Noch keine Lesezeichen</div>`;
+        return;
+      }
+      listEl.innerHTML = bms.map((bm, i) =>
+        `<button class="btn bm-jump-btn" style="display:block;width:100%;text-align:left;margin-bottom:5px;" data-bm-idx="${i}" type="button">Seite ${(bm.pg || 0) + 1} (${bm.pct || 0}%)</button>`
+      ).join("");
+      listEl.querySelectorAll(".bm-jump-btn").forEach(btn => {
+        btn.onclick = () => {
+          const bm = bms[Number(btn.getAttribute("data-bm-idx"))];
+          if (!bm) return;
+          bk.chapterIdx = bm.ch || 0;
+          bk.pageIdx = bm.pg || 0;
+          document.getElementById("reader-bookmarks-panel").style.display = "none";
+          renderReader();
+        };
+      });
+    }
+
+    let lastPaginationMeta = { totalPages: 1 };
+
+    function renderContinuousBookFeed(bk, bodyEl) {
+      const chapters = Array.isArray(bk.chapters) && bk.chapters.length ? bk.chapters : [{ title: bk.title || "", text: "" }];
+      const htmlBlocks = chapters.map((chapter, idx) => {
+        const chTitle = String(chapter?.title || "").trim();
+        const paras = String(chapter?.text || "")
+          .replace(/\r\n/g, "\n")
+          .split(/\n+/)
+          .map(p => p.trim())
+          .filter(Boolean);
+        const titleHtml = chTitle ? `<div class="reader-chapter-title" data-ch-anchor="${idx}">${esc(chTitle)}</div>` : `<div data-ch-anchor="${idx}"></div>`;
+        const parasHtml = paras.map(p => `<p>${esc(p)}</p>`).join("");
+        return `<div class="feed-chapter-block" data-ch-index="${idx}">${titleHtml}${parasHtml}</div>`;
+      });
+      bodyEl.innerHTML = htmlBlocks.join("");
+    }
+
+    function syncFeedProgressFromScroll(bk) {
+      if (!bk || state.readerMode !== "feed") return;
+      const cardEl = document.getElementById("reader-page-card");
+      const bodyEl = document.getElementById("reader-body");
+      if (!cardEl || !bodyEl) return;
+      const chapters = Array.isArray(bk.chapters) && bk.chapters.length ? bk.chapters : [{ title: bk.title || "", text: "" }];
+      const blocks = Array.from(bodyEl.querySelectorAll(".feed-chapter-block[data-ch-index]"));
+      if (!blocks.length) return;
+
+      const cardRect = cardEl.getBoundingClientRect();
+      const totalHeight = Math.max(1, cardRect.height - (window.innerHeight || 760) * 0.45);
+      const scrolledIntoCard = Math.max(0, -cardRect.top + 60);
+      const pct = Math.max(0, Math.min(100, Math.round((scrolledIntoCard / Math.max(1, totalHeight)) * 100)));
+      bk.progress = pct;
+      const barEl = document.getElementById("reader-progress-bar");
+      if (barEl) barEl.style.width = pct + "%";
+
+      let activeChIdx = 0;
+      for (let i = 0; i < blocks.length; i++) {
+        const r = blocks[i].getBoundingClientRect();
+        if (r.top <= 140) {
+          activeChIdx = i;
+        } else {
+          break;
+        }
+      }
+      bk.chapterIdx = Math.min(Math.max(0, activeChIdx), chapters.length - 1);
+      const chSel = document.getElementById("reader-chapter-select");
+      if (chSel && String(chSel.value) !== String(bk.chapterIdx)) {
+        chSel.value = String(bk.chapterIdx);
+      }
+    }
+
+    function renderReader(scrollToChIdx) {
+      const bk = currentBook();
+      if (!bk) return renderBookshelf();
+      bk.lang = "Español";
+      applyReaderPaperVars();
+      document.getElementById("reader-book-title").textContent = bk.title;
+      document.getElementById("reader-bookmarks-btn").textContent = `Lesezeichen (${(bk.bookmarks || []).length})`;
+      document.getElementById("mode-feed-btn").classList.toggle("active", state.readerMode === "feed");
+      document.getElementById("mode-pages-btn").classList.toggle("active", state.readerMode === "pages");
+
+      const chapters = bk.chapters || [{ title: bk.title, text: "" }];
+      const chSel = document.getElementById("reader-chapter-select");
+      chSel.innerHTML = chapters.map((c, i) => `<option value="${i}">${esc(c.title || bk.title)}</option>`).join("");
+      const chIdx = Math.min(Math.max(0, Number(bk.chapterIdx) || 0), chapters.length - 1);
+      bk.chapterIdx = chIdx;
+      chSel.value = String(chIdx);
+
+      const ch = chapters[chIdx] || { title: bk.title, text: "" };
+      document.getElementById("reader-chapter-title-input").value = ch.title || "";
+      document.getElementById("reader-chapter-text-editor").value = ch.text || "";
+
+      const cardEl = document.getElementById("reader-page-card");
+      const bodyEl = document.getElementById("reader-body");
+      const pagerBar = document.getElementById("reader-pager-bar");
+      const fontSizePx = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--reader-size") || "18", 10) || 18;
+      bodyEl.style.fontSize = fontSizePx + "px";
+
+      if (state.readerMode === "pages") {
+        pagerBar.style.display = "";
+        const fixedH = computeFixedPageCardHeight();
+        cardEl.style.height = fixedH + "px";
+        bodyEl.style.height = Math.max(110, fixedH - ((Number(state.readerPad) || 13) * 2)) + "px";
+        bodyEl.style.overflow = "hidden";
+        const res = paginateIntoFixedBox(ch, bk.pageIdx || 0, fixedH);
+        bk.pageIdx = res.pageIdx;
+        lastPaginationMeta.totalPages = res.totalPages;
+        bodyEl.innerHTML = res.html;
+        const pct = computeBookProgress(bk, chIdx, res.pageIdx, res.totalPages);
+        bk.progress = pct;
+        document.getElementById("reader-progress-bar").style.width = pct + "%";
+        document.getElementById("pager-info-label").textContent = `Seite ${res.pageIdx + 1}/${res.totalPages} · ${pct}%`;
+      } else {
+        pagerBar.style.display = "none";
+        cardEl.style.height = "auto";
+        bodyEl.style.height = "auto";
+        bodyEl.style.overflow = "visible";
+        renderContinuousBookFeed(bk, bodyEl);
+        const pct = Math.max(0, Math.min(100, Number(bk.progress || 0)));
+        document.getElementById("reader-progress-bar").style.width = pct + "%";
+        if (typeof scrollToChIdx === "number") {
+          requestAnimationFrame(() => {
+            const targetBlock = bodyEl.querySelector(`.feed-chapter-block[data-ch-index="${scrollToChIdx}"]`);
+            if (targetBlock) {
+              const topOffset = targetBlock.getBoundingClientRect().top + window.scrollY - 115;
+              window.scrollTo({ top: Math.max(0, topOffset), behavior: "smooth" });
+            }
+          });
+        }
+      }
+      renderBookmarksList(bk);
+      saveAll();
+    }
+
+    function finalizeBookImport(fileName, rawContent) {
+      const cleanName = String(fileName || "Buch").replace(/\.(txt|html|htm|md|epub|fb2)$/i, "");
+      const isHtml = /\.(html|htm|fb2)$/i.test(fileName || "") || /<html|<body|<p\b|<div\b|<FictionBook/i.test(rawContent || "");
+      const plain = isHtml ? htmlToCleanText(rawContent) : String(rawContent || "").replace(/\r\n/g, "\n").trim();
+      const chapters = extractChaptersPreserveTitles(plain, cleanName);
+      state.books.unshift({
+        id: "bk_" + Date.now(),
+        title: cleanName,
+        author: "Lokale Datei",
+        pairing: "",
+        level: "B1",
+        seriesGroup: "custom",
+        description: "",
+        lang: "Español",
+        cover: makeCoverDataUrl(cleanName.slice(0, 14), "ESPAÑOL", "#241b20", "#9c4665"),
+        tags: [],
+        deletedAt: null,
+        readDone: false,
+        progress: 0,
+        chapterIdx: 0,
+        pageIdx: 0,
+        bookmarks: [],
+        chapters
+      });
+      saveAll();
+      renderBookshelf();
+      toast(`Buch hinzugefügt (Español): ${cleanName}`);
+    }
+
+    function switchTab(name) {
+      const valid = ["Bibliothek", "Übersetzer", "Wiederholung"];
+      if (!valid.includes(name)) name = "Bibliothek";
+      state.activeTab = name;
+      document.body.setAttribute("data-active-tab", name);
+      updateTopTitle();
+      const map = {
+        "Bibliothek": "tab-library",
+        "Übersetzer": "tab-translator",
+        "Wiederholung": "tab-review"
+      };
+      Object.entries(map).forEach(([k, id]) => {
+        document.getElementById(id).style.display = (k === name) ? "" : "none";
+      });
+      document.querySelectorAll("#bottom-island .island-tab").forEach(b => {
+        b.classList.toggle("active", b.getAttribute("data-tab") === name);
+      });
+
+      const topActions = document.getElementById("topbar-actions");
+      if (name === "Bibliothek") {
+        topActions.innerHTML = `<button id="top-add-book-btn" class="btn btn-accent" type="button">+ Buch</button>`;
+        document.getElementById("top-add-book-btn").onclick = () => document.getElementById("book-picker-input").click();
+      } else if (name === "Übersetzer") {
+        topActions.innerHTML = `<button id="top-hist-btn" class="btn" type="button">Verlauf</button>`;
+        document.getElementById("top-hist-btn").onclick = () => {
+          renderHistoryModal();
+          document.getElementById("history-modal").classList.add("open");
+        };
+      } else if (name === "Wiederholung") {
+        topActions.innerHTML = `<button id="top-imp-rev-btn" class="btn" type="button">Import .md/.csv</button>`;
+        document.getElementById("top-imp-rev-btn").onclick = () => document.getElementById("rev-md-picker-input").click();
+      }
+
+      if (name === "Bibliothek") renderBookshelf();
+      if (name === "Wiederholung") renderReview();
+      saveAll();
+    }
+
+    document.getElementById("close-history-btn").onclick = () => document.getElementById("history-modal").classList.remove("open");
+
+    const drawer = document.getElementById("menu-drawer");
+    const backdrop = document.getElementById("drawer-backdrop");
+    document.getElementById("open-menu-btn").onclick = () => {
+      loadVoices(); refreshStats(); syncStartTabUi(); syncTranslatorMetaLabel();
+      drawer.classList.add("open"); backdrop.classList.add("open");
+    };
+    document.getElementById("close-menu-btn").onclick = () => { drawer.classList.remove("open"); backdrop.classList.remove("open"); };
+    backdrop.onclick = () => { drawer.classList.remove("open"); backdrop.classList.remove("open"); };
+
+    const aboutVersionModal = document.getElementById("about-version-modal");
+    function openAboutVersionModal() {
+      drawer.classList.remove("open");
+      backdrop.classList.remove("open");
+      const activeCards = (state.reviewCards || []).filter(c => !(state.learnedIds || []).includes(c.id)).length;
+      document.getElementById("about-version-details").innerHTML =
+        `Version: <span style="font-weight:500;">${esc(VERSION_CODE)}</span><br/>` +
+        `Startbereich: <span style="font-weight:500;">${esc(state.startTab || "Bibliothek")}</span><br/>` +
+        `Bücher: <span style="font-weight:500;">${state.books.filter(x => !x.deletedAt).length}</span> · Offene Karten: <span style="font-weight:500;">${activeCards}</span>`;
+      aboutVersionModal.classList.add("open");
+    }
+
+    function triggerHtmlUpdateFromFile() {
+      drawer.classList.remove("open");
+      backdrop.classList.remove("open");
+      aboutVersionModal.classList.remove("open");
+      document.getElementById("app-update-html-input").click();
+    }
+
+    function triggerApkUpdateFromFile() {
+      drawer.classList.remove("open");
+      backdrop.classList.remove("open");
+      aboutVersionModal.classList.remove("open");
+      document.getElementById("app-update-apk-input").click();
+    }
+
+    document.getElementById("menu-about-version-btn").onclick = openAboutVersionModal;
+    document.getElementById("close-about-version-btn").onclick = () => aboutVersionModal.classList.remove("open");
+    document.getElementById("about-update-html-btn").onclick = triggerHtmlUpdateFromFile;
+    document.getElementById("about-update-apk-btn").onclick = triggerApkUpdateFromFile;
+    document.getElementById("menu-update-html-btn").onclick = triggerHtmlUpdateFromFile;
+    document.getElementById("menu-update-apk-btn").onclick = triggerApkUpdateFromFile;
+
+    document.getElementById("app-update-html-input").onchange = () => {
+      const f = document.getElementById("app-update-html-input").files[0];
+      if (!f) return;
+      saveAll();
+      const statusEl = document.getElementById("html-update-status");
+      const rd = new FileReader();
+      rd.onload = () => {
+        const content = String(rd.result || "");
+        if (content.includes("<html") || content.includes("<!DOCTYPE") || content.includes("<body")) {
+          if (statusEl) statusEl.textContent = `HTML-Update wird angewendet: ${f.name}`;
+          toast(`.html Update (${f.name}) wird geladen...`);
+          setTimeout(() => {
+            document.open();
+            document.write(content);
+            document.close();
+          }, 220);
+        } else {
+          if (statusEl) statusEl.textContent = `Datei ${f.name} ist kein gültiges HTML-Dokument.`;
+          toast("Bitte eine gültige .html Datei wählen");
+        }
+      };
+      rd.readAsText(f, "UTF-8");
+      document.getElementById("app-update-html-input").value = "";
+    };
+
+    document.getElementById("app-update-apk-input").onchange = () => {
+      const f = document.getElementById("app-update-apk-input").files[0];
+      if (!f) return;
+      saveAll();
+      const statusEl = document.getElementById("html-update-status");
+      const sizeMb = (f.size / (1024 * 1024)).toFixed(1);
+      const b = bridge();
+      if (b && typeof b.installApkFile === "function") {
+        try { b.installApkFile(f.name); } catch (e) {}
+      }
+      const apkUrl = URL.createObjectURL(f);
+      const dlLink = document.createElement("a");
+      dlLink.href = apkUrl;
+      dlLink.download = f.name;
+      document.body.appendChild(dlLink);
+      dlLink.click();
+      document.body.removeChild(dlLink);
+      setTimeout(() => URL.revokeObjectURL(apkUrl), 4000);
+      if (statusEl) statusEl.textContent = `APK ausgewählt: ${f.name} (${sizeMb} MB).`;
+      toast(`APK ausgewählt: ${f.name}`);
+      document.getElementById("app-update-apk-input").value = "";
+    };
+
+    document.querySelectorAll("#start-tab-group [data-start-tab]").forEach(btn => {
+      btn.onclick = () => {
+        const chosenTab = btn.getAttribute("data-start-tab") || "Bibliothek";
+        state.startTab = chosenTab;
+        syncStartTabUi();
+        saveAll();
+        toast(`Startbereich: ${chosenTab}`);
+      };
+    });
+
+    document.querySelectorAll("#theme-grid .theme-chip").forEach(b => {
+      b.onclick = () => { state.theme = b.getAttribute("data-theme-val"); saveAll(); applyTheme(); if (state.activeTab === "Bibliothek" && currentBook()) renderReader(); };
+    });
+    document.querySelectorAll("#accent-list .swatch").forEach(s => {
+      s.onclick = () => { state.accent = s.getAttribute("data-color"); saveAll(); applyTheme(); };
+    });
+    document.getElementById("custom-accent").oninput = e => { state.accent = e.target.value; saveAll(); applyTheme(); };
+    document.getElementById("font-family-select").onchange = e => { state.fontFamily = e.target.value; saveAll(); applyTheme(); };
+    document.getElementById("font-weight-select").onchange = e => { state.fontWeight = e.target.value; saveAll(); applyTheme(); };
+    document.getElementById("radius-range").oninput = e => { state.radius = Number(e.target.value); saveAll(); applyTheme(); };
+    document.getElementById("tts-voice-select").onchange = e => { state.voiceName = e.target.value; saveAll(); };
+    document.getElementById("tts-test-btn").onclick = () => speakNow("Hola, este es un ejemplo de pronunciación en español.", "es-ES");
+    document.getElementById("tts-rate-range").oninput = e => { state.speechRate = Number(e.target.value); saveAll(); applyTheme(); };
+
+    document.getElementById("menu-import-rev-btn").onclick = () => {
+      drawer.classList.remove("open"); backdrop.classList.remove("open");
+      document.getElementById("rev-md-picker-input").click();
+    };
+    document.getElementById("menu-export-btn").onclick = () => {
+      const blob = new Blob([JSON.stringify({
+        reviewCards: state.reviewCards,
+        learnedIds: state.learnedIds,
+        books: state.books,
+        history: state.history
+      }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "justi-1.00.00-es-de.json";
+      a.click();
+    };
+    document.getElementById("menu-import-btn").onclick = () => document.getElementById("json-import-input").click();
+    document.getElementById("json-import-input").onchange = () => {
+      const f = document.getElementById("json-import-input").files[0];
+      if (!f) return;
+      const rd = new FileReader();
+      rd.onload = () => {
+        try {
+          const d = JSON.parse(String(rd.result || "{}"));
+          if (Array.isArray(d.reviewCards)) state.reviewCards = d.reviewCards;
+          if (Array.isArray(d.learnedIds)) state.learnedIds = d.learnedIds;
+          if (Array.isArray(d.books)) state.books = d.books.map(b => ({ ...b, lang: "Español" }));
+          if (Array.isArray(d.history)) state.history = d.history;
+          saveAll();
+          toast("Daten importiert");
+          renderBookshelf();
+          renderReview();
+        } catch (e) { toast("JSON-Fehler"); }
+      };
+      rd.readAsText(f, "UTF-8");
+      document.getElementById("json-import-input").value = "";
+    };
+    document.getElementById("menu-clear-cache-btn").onclick = () => { state.cache = {}; saveAll(); toast("Cache geleert"); };
+    document.getElementById("menu-clear-rev-btn").onclick = () => {
+      state.reviewCards = [];
+      state.reviewIds = [];
+      state.learnedIds = [];
+      saveAll();
+      renderReview();
+      toast("Wiederholung geleert");
+    };
+    document.getElementById("menu-reset-demo-btn").onclick = () => {
+      state.books = STARTER_BOOKS.map(b => ({
+        ...b,
+        lang: "Español",
+        tags: [...(b.tags || [])],
+        bookmarks: (b.bookmarks || []).map(bm => ({ ...bm })),
+        chapters: (b.chapters || []).map(ch => ({ ...ch }))
+      }));
+      state.currentBookId = null;
+      saveAll();
+      renderBookshelf();
+      toast("Standardbücher (A1, A2, B1 + Muttersprache) wiederhergestellt");
+    };
+
+    const editBookModal = document.getElementById("edit-book-modal");
+    document.getElementById("edit-book-cover-btn").onclick = () => {
+      pendingCoverBookId = editingBookId;
+      document.getElementById("book-cover-input").click();
+    };
+    document.getElementById("edit-book-cover-clear-btn").onclick = () => {
+      draftEditCover = "";
+      syncEditCoverPreview("");
+      toast("Cover entfernt");
+    };
+    document.getElementById("book-cover-input").onchange = () => {
+      const f = document.getElementById("book-cover-input").files[0];
+      if (!f) return;
+      const rd = new FileReader();
+      rd.onload = () => {
+        const dataUrl = String(rd.result || "");
+        if (editingBookId && pendingCoverBookId === editingBookId) {
+          draftEditCover = dataUrl;
+          syncEditCoverPreview(dataUrl);
+          toast("Cover gewählt — bitte Speichern drücken");
+        }
+      };
+      rd.readAsDataURL(f);
+      document.getElementById("book-cover-input").value = "";
+    };
+    document.getElementById("save-edit-book-btn").onclick = () => {
+      const bk = state.books.find(x => x.id === editingBookId);
+      if (bk) {
+        const t = document.getElementById("edit-book-title-input").value.trim();
+        const a = document.getElementById("edit-book-author-input").value.trim();
+        const p = document.getElementById("edit-book-pairing-input").value.trim();
+        const d = document.getElementById("edit-book-desc-input").value.trim();
+        const rawTags = document.getElementById("edit-book-tags-input").value || "";
+        if (t) bk.title = t;
+        bk.author = a || "Lokale Datei";
+        bk.pairing = p;
+        bk.description = d;
+        bk.tags = rawTags.split(",").map(s => s.trim()).filter(Boolean);
+        bk.cover = draftEditCover;
+        bk.lang = "Español";
+        saveAll(); renderBookshelf(); toast("Buch gespeichert");
+      }
+      editingBookId = null; draftEditCover = ""; editBookModal.classList.remove("open");
+    };
+    document.getElementById("cancel-edit-book-btn").onclick = () => { editingBookId = null; draftEditCover = ""; editBookModal.classList.remove("open"); };
+
+    document.getElementById("tr-input").addEventListener("input", scheduleAutoTranslate);
+    document.getElementById("tr-from").addEventListener("change", () => { syncTranslatorMetaLabel(); scheduleAutoTranslate(); });
+    document.getElementById("tr-to").addEventListener("change", () => { syncTranslatorMetaLabel(); scheduleAutoTranslate(); });
+    document.getElementById("tr-swap-btn").onclick = () => {
+      const f = document.getElementById("tr-from");
+      const t = document.getElementById("tr-to");
+      const prevF = f.value;
+      f.value = t.value;
+      t.value = prevF;
+      syncTranslatorMetaLabel();
+      scheduleAutoTranslate();
+    };
+    document.getElementById("tr-speak-src-btn").onclick = () => speakNow(document.getElementById("tr-input").value, document.getElementById("tr-from").value);
+    document.getElementById("tr-speak-dst-btn").onclick = () => speakNow(document.getElementById("tr-output").textContent, document.getElementById("tr-to").value);
+    document.getElementById("tr-clear-btn").onclick = () => {
+      document.getElementById("tr-input").value = "";
+      document.getElementById("tr-output").textContent = "Text oben eingeben";
+      document.getElementById("tr-src-ipa").textContent = "";
+      document.getElementById("tr-ipa-line").textContent = "";
+      const extraEl = document.getElementById("tr-num-extra");
+      extraEl.style.display = "none"; extraEl.textContent = "";
+      renderTargetOptions([], "", document.getElementById("tr-from").value, document.getElementById("tr-to").value, "");
+    };
+
+    document.getElementById("tr-to-review-btn").onclick = addFromTranslatorToReview;
+    document.getElementById("tr-to-history-btn").onclick = () => {
+      const s = lastTranslationPair.src || document.getElementById("tr-input").value.trim();
+      const d = lastTranslationPair.dst || document.getElementById("tr-output").textContent.trim();
+      if (!s || !d || d === "Übersetze online..." || d === "Text oben eingeben") return;
+      addHistoryItem(s, d); pushRecentTranslation(s, d); toast("In Verlauf gespeichert");
+    };
+    document.getElementById("clear-history-btn").onclick = () => { state.history = []; saveAll(); renderHistoryModal(); };
+
+    document.getElementById("rev-md-picker-input").onchange = () => {
+      const f = document.getElementById("rev-md-picker-input").files[0];
+      if (!f) return;
+      const rd = new FileReader();
+      rd.onload = () => {
+        const lines = String(rd.result || "").split(/\r?\n/);
+        let added = 0;
+        for (let i = 0; i < lines.length && added < 1000; i++) {
+          const parts = lines[i].split(/[;\t|]/).map(s => s.trim()).filter(Boolean);
+          if (parts.length >= 2) {
+            const card = {
+              id: "rev_imp_" + Date.now() + "_" + i,
+              es: parts[0],
+              de: parts[1],
+              ipa: parts[2] || buildTranscription(parts[0], "es"),
+              note: "Importiert"
+            };
+            state.reviewCards.unshift(card);
+            state.reviewIds.unshift(card.id);
+            added++;
+          }
+        }
+        saveAll();
+        renderReview();
+        toast(`Karten importiert: ${added}`);
+      };
+      rd.readAsText(f, "UTF-8");
+      document.getElementById("rev-md-picker-input").value = "";
+    };
+
+    document.querySelectorAll(".rev-dir-pill").forEach(p => {
+      p.onclick = () => {
+        state.revDirection = p.getAttribute("data-dir") || "mirror";
+        state.revFlipped = false;
+        saveAll();
+        renderReview();
+      };
+    });
+    document.getElementById("rev-mode-cards-btn").onclick = () => { state.revMode = "cards"; renderReview(); };
+    document.getElementById("rev-mode-list-btn").onclick = () => { state.revMode = "list"; renderReview(); };
+    document.getElementById("flashcard-box").onclick = () => { state.revFlipped = !state.revFlipped; renderReview(); };
+    document.getElementById("fc-prev-btn").onclick = () => { state.revIndex--; state.revFlipped = false; renderReview(); };
+    document.getElementById("fc-next-btn").onclick = () => { state.revIndex++; state.revFlipped = false; renderReview(); };
+    document.getElementById("fc-learned-btn").onclick = () => {
+      const items = getReviewItems();
+      if (!items.length) return;
+      markCardLearned(items[((state.revIndex % items.length) + items.length) % items.length].id);
+    };
+    document.getElementById("fc-speak-btn").onclick = () => {
+      const items = getReviewItems();
+      if (!items.length) return;
+      const idx = ((state.revIndex % items.length) + items.length) % items.length;
+      const sides = resolveCardSides(items[idx], idx);
+      speakNow(sides.speakText, sides.speakLang);
+    };
+
+    /* Buch-Import automatisch auf Spanisch */
+    document.getElementById("book-picker-input").onchange = () => {
+      const f = document.getElementById("book-picker-input").files[0];
+      if (!f) return;
+      const rd = new FileReader();
+      rd.onload = () => {
+        finalizeBookImport(f.name, String(rd.result || ""));
+      };
+      rd.readAsText(f, "UTF-8");
+      document.getElementById("book-picker-input").value = "";
+    };
+
+    document.getElementById("reader-back-btn").onclick = () => { state.currentBookId = null; saveAll(); renderBookshelf(); };
+    document.getElementById("reader-chapter-select").onchange = e => {
+      const bk = currentBook(); if (!bk) return;
+      const targetCh = Number(e.target.value) || 0;
+      bk.chapterIdx = targetCh;
+      bk.pageIdx = 0;
+      renderReader(state.readerMode === "feed" ? targetCh : undefined);
+    };
+    document.getElementById("mode-feed-btn").onclick = () => { state.readerMode = "feed"; renderReader(currentBook()?.chapterIdx || 0); };
+    document.getElementById("mode-pages-btn").onclick = () => { state.readerMode = "pages"; renderReader(); };
+
+    const readerSettingsPanel = document.getElementById("reader-settings-panel");
+    document.getElementById("reader-gear-btn").onclick = () => {
+      readerSettingsPanel.style.display = readerSettingsPanel.style.display === "none" ? "" : "none";
+      if (state.readerMode === "pages") renderReader();
+    };
+    document.getElementById("reader-settings-close-btn").onclick = () => {
+      readerSettingsPanel.style.display = "none";
+      if (state.readerMode === "pages") renderReader();
+    };
+    document.getElementById("reader-db-select").onchange = e => { state.readerDb = e.target.value === "de" ? "de" : "es"; saveAll(); };
+    document.querySelectorAll("#reader-paper-group .theme-chip").forEach(btn => {
+      btn.onclick = () => { state.readerPaper = btn.getAttribute("data-paper") || "theme"; saveAll(); applyReaderPaperVars(); };
+    });
+    document.querySelectorAll("#reader-align-group .theme-chip").forEach(btn => {
+      btn.onclick = () => { state.readerAlign = btn.getAttribute("data-ralign") || "left"; saveAll(); renderReader(); };
+    });
+    document.getElementById("r-lh-range").oninput = e => { state.readerLh = Number(e.target.value) || 1.52; saveAll(); renderReader(); };
+    document.getElementById("r-pad-range").oninput = e => { state.readerPad = Number(e.target.value) || 13; saveAll(); renderReader(); };
+    document.getElementById("r-gap-range").oninput = e => { state.readerGap = Number(e.target.value) || 0.52; saveAll(); renderReader(); };
+
+    function goPrevPage() {
+      const bk = currentBook(); if (!bk) return;
+      if (state.readerMode === "feed") {
+        if (bk.chapterIdx > 0) {
+          bk.chapterIdx--;
+          renderReader(bk.chapterIdx);
+        }
+        return;
+      }
+      if (bk.pageIdx > 0) { bk.pageIdx--; renderReader(); }
+      else if (bk.chapterIdx > 0) {
+        bk.chapterIdx--;
+        bk.pageIdx = Math.max(0, paginateIntoFixedBox(bk.chapters[bk.chapterIdx] || { text: "" }, 9999, computeFixedPageCardHeight()).totalPages - 1);
+        renderReader();
+      }
+    }
+    function goNextPage() {
+      const bk = currentBook(); if (!bk) return;
+      if (state.readerMode === "feed") {
+        if (bk.chapterIdx + 1 < bk.chapters.length) {
+          bk.chapterIdx++;
+          renderReader(bk.chapterIdx);
+        }
+        return;
+      }
+      if (bk.pageIdx + 1 < lastPaginationMeta.totalPages) { bk.pageIdx++; renderReader(); }
+      else if (bk.chapterIdx + 1 < bk.chapters.length) { bk.chapterIdx++; bk.pageIdx = 0; renderReader(); }
+    }
+    document.getElementById("prev-page-btn").onclick = goPrevPage;
+    document.getElementById("next-page-btn").onclick = goNextPage;
+
+    document.getElementById("reader-font-dec-btn").onclick = () => {
+      const cur = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--reader-size") || "18", 10) || 18;
+      document.documentElement.style.setProperty("--reader-size", Math.max(13, cur - 1) + "px");
+      renderReader();
+    };
+    document.getElementById("reader-font-inc-btn").onclick = () => {
+      const cur = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--reader-size") || "18", 10) || 18;
+      document.documentElement.style.setProperty("--reader-size", Math.min(30, cur + 1) + "px");
+      renderReader();
+    };
+    document.getElementById("reader-add-bm-btn").onclick = () => {
+      const bk = currentBook(); if (!bk) return;
+      bk.bookmarks = bk.bookmarks || [];
+      bk.bookmarks.push({ ch: bk.chapterIdx, pg: bk.pageIdx, pct: bk.progress });
+      saveAll(); toast(`Lesezeichen gespeichert (${bk.progress}%)`); renderReader();
+    };
+    document.getElementById("reader-bookmarks-btn").onclick = () => {
+      const bk = currentBook(); if (!bk) return;
+      const panel = document.getElementById("reader-bookmarks-panel");
+      panel.style.display = panel.style.display === "none" ? "" : "none";
+      renderBookmarksList(bk);
+    };
+    document.getElementById("reader-edit-btn").onclick = () => {
+      const p = document.getElementById("reader-edit-panel");
+      p.style.display = p.style.display === "none" ? "" : "none";
+    };
+    document.getElementById("reader-save-edit-btn").onclick = () => {
+      const bk = currentBook(); const ch = bk && bk.chapters[bk.chapterIdx]; if (!ch) return;
+      const newTitle = document.getElementById("reader-chapter-title-input").value.trim();
+      const newText = document.getElementById("reader-chapter-text-editor").value;
+      if (newTitle) ch.title = newTitle;
+      ch.text = newText; bk.pageIdx = 0;
+      document.getElementById("reader-edit-panel").style.display = "none";
+      saveAll(); renderReader(); toast("Kapitel gespeichert");
+    };
+    document.getElementById("reader-add-tag-btn").onclick = () => {
+      const bk = currentBook(); const inp = document.getElementById("reader-new-tag");
+      if (!bk || !inp.value.trim()) return;
+      bk.tags = Array.from(new Set([...(bk.tags || []), inp.value.trim()]));
+      inp.value = ""; saveAll(); toast("Tag hinzugefügt");
+    };
+
+    /* Übersetzung beim Antippen oder Markieren im Buch (mit mehreren Bedeutungen und Nuancen) */
+    let selPayload = { text: "", tr: "", ipa: "", fromLang: "es", toLang: "de", options: [] };
+    const selBar = document.getElementById("selection-bar");
+    const readerBody = document.getElementById("reader-body");
+    const readerPageCard = document.getElementById("reader-page-card");
+
+    function closeSelectionBar() {
+      selBar.classList.remove("open");
+      if (window.getSelection) { try { window.getSelection().removeAllRanges(); } catch (e) {} }
+    }
+
+    function renderSelectionOptions(options, activeTr, fromLang, toLang, sourceText) {
+      const box = document.getElementById("sel-options-list");
+      if (!box) return;
+      const opts = Array.isArray(options) ? options.filter(o => o && o.word) : [];
+      if (!opts.length) {
+        box.innerHTML = "";
+        return;
+      }
+      box.innerHTML = opts.map(o => {
+        const fmt = formatTermWithGermanGender(o.word, fromLang, toLang);
+        const meaningText = normalizeVariantItem(o.meaning) || inferMeaningForTerm(o.word, sourceText, fromLang, toLang);
+        const isActive = normalizeVariantItem(o.word).toLowerCase() === normalizeVariantItem(activeTr).toLowerCase();
+        return `
+          <div class="alt-option-card ${isActive ? "active" : ""}" data-sel-opt="${esc(o.word)}">
+            <div class="alt-option-head">
+              <span class="alt-option-word">${esc(fmt.label)}</span>
+              ${fmt.gender ? `<span class="alt-option-gender">${esc(fmt.gender)}</span>` : ""}
+            </div>
+            <div class="alt-option-meaning">${esc(meaningText)}</div>
+          </div>
+        `;
+      }).join("");
+
+      box.querySelectorAll("[data-sel-opt]").forEach(el => {
+        el.onclick = () => {
+          const chosen = el.getAttribute("data-sel-opt") || "";
+          if (!chosen) return;
+          const fmt = formatTermWithGermanGender(chosen, fromLang, toLang);
+          selPayload.tr = fmt.label;
+          document.getElementById("sel-tr").textContent = fmt.label;
+          box.querySelectorAll("[data-sel-opt]").forEach(x => {
+            x.classList.toggle("active", normalizeVariantItem(x.getAttribute("data-sel-opt")).toLowerCase() === chosen.toLowerCase());
+          });
+          copyTextToClipboard(fmt.label);
+          speakNow(chosen, toLang);
+        };
+      });
+    }
+
+    function getActiveReaderSelectionText() {
+      try {
+        const selObj = window.getSelection ? window.getSelection() : null;
+        if (!selObj || selObj.rangeCount === 0 || selObj.isCollapsed) return "";
+        const raw = String(selObj.toString() || "").replace(/\s+/g, " ").trim();
+        if (!raw) return "";
+        const range = selObj.getRangeAt(0);
+        const anchorNode = range.commonAncestorContainer;
+        const containerEl = anchorNode && (anchorNode.nodeType === Node.ELEMENT_NODE ? anchorNode : anchorNode.parentElement);
+        if (containerEl && (readerBody.contains(containerEl) || readerPageCard.contains(containerEl))) {
+          return raw;
+        }
+      } catch (e) {}
+      return "";
+    }
+
+    function extractWordAtPoint(clientX, clientY) {
+      if (typeof clientX !== "number" || typeof clientY !== "number") return "";
+      const isWordChar = ch => /[A-Za-záéíóúüñÁÉÍÓÚÜÑäöüÄÖÜß0-9'’-]/.test(ch);
+      try {
+        let node = null;
+        let offset = 0;
+        if (document.caretRangeFromPoint) {
+          const rng = document.caretRangeFromPoint(clientX, clientY);
+          if (rng) {
+            node = rng.startContainer;
+            offset = rng.startOffset;
+          }
+        } else if (typeof document.caretPositionFromPoint === "function") {
+          const pos = document.caretPositionFromPoint(clientX, clientY);
+          if (pos) {
+            node = pos.offsetNode;
+            offset = pos.offset;
+          }
+        }
+        if (node && node.nodeType === Node.TEXT_NODE && readerBody.contains(node)) {
+          const txt = node.textContent || "";
+          let s = Math.max(0, Math.min(txt.length, offset));
+          let en = s;
+          while (s > 0 && isWordChar(txt[s - 1])) s--;
+          while (en < txt.length && isWordChar(txt[en])) en++;
+          const w = txt.slice(s, en).replace(/^['’-]+|['’-]+$/g, "").trim();
+          if (w.length >= 2) return w;
+        }
+      } catch (e) {}
+      return "";
+    }
+
+    let lastTranslatedReaderPhrase = "";
+    let selectionSettleTimer = null;
+
+    function openTranslationForPhrase(rawPhrase) {
+      const bk = currentBook();
+      const sel = String(rawPhrase || "").replace(/\s+/g, " ").trim();
+      if (!bk || !sel || sel.length > 1500) return;
+      if (selBar.classList.contains("open") && sel === lastTranslatedReaderPhrase) return;
+      lastTranslatedReaderPhrase = sel;
+
+      const fromLang = state.readerDb === "de" ? "de" : "es";
+      const toLang = fromLang === "es" ? "de" : "es";
+      const sentenceMode = isMultiWordSentence(sel);
+      const ipa = sentenceMode ? "" : buildTranscription(sel, fromLang);
+
+      selPayload = { text: sel, tr: "", ipa, fromLang, toLang, options: [] };
+      document.getElementById("sel-preview").textContent = sel;
+      document.getElementById("sel-ipa").textContent = ipa;
+      document.getElementById("sel-tr").textContent = "Übersetze online...";
+      document.getElementById("sel-meaning").textContent = sentenceMode
+        ? `Satz / Wendung (${fromLang.toUpperCase()} → ${toLang.toUpperCase()})`
+        : inferMeaningForTerm(sel, sel, fromLang, toLang);
+      renderSelectionOptions([], "", fromLang, toLang, sel);
+      selBar.classList.add("open");
+
+      runTranslateOnline(sel, fromLang, toLang).then(r => {
+        const finalTr = (r && r.tr) ? r.tr : sel;
+        if (lastTranslatedReaderPhrase === sel) {
+          selPayload.tr = finalTr;
+          selPayload.ipa = (r && typeof r.dstIpa === "string" && r.dstIpa) ? r.dstIpa : ipa;
+          selPayload.options = Array.isArray(r && r.options) ? r.options : [];
+          document.getElementById("sel-tr").textContent = finalTr;
+          const firstOpt = selPayload.options[0] || null;
+          document.getElementById("sel-meaning").textContent = sentenceMode
+            ? `Satz / Wendung (${fromLang.toUpperCase()} → ${toLang.toUpperCase()})`
+            : ((firstOpt && firstOpt.meaning) || inferMeaningForTerm(finalTr, sel, fromLang, toLang));
+          renderSelectionOptions(selPayload.options, finalTr, fromLang, toLang, sel);
+        }
+        pushRecentTranslation(sel, finalTr);
+      });
+    }
+
+    function scheduleSelectionCapture() {
+      clearTimeout(selectionSettleTimer);
+      selectionSettleTimer = setTimeout(() => {
+        const selected = getActiveReaderSelectionText();
+        if (selected) openTranslationForPhrase(selected);
+      }, 60);
+    }
+
+    if (document.addEventListener) {
+      document.addEventListener("selectionchange", () => {
+        if (state.activeTab !== "Bibliothek" || !currentBook()) return;
+        const selected = getActiveReaderSelectionText();
+        if (selected) scheduleSelectionCapture();
+      });
+    }
+
+    let swipeTracker = {
+      active: false,
+      pointerId: null,
+      startX: 0,
+      startY: 0,
+      lastX: 0,
+      lastY: 0,
+      moved: false
+    };
+
+    function beginReaderGesture(x, y, pointerId) {
+      swipeTracker = {
+        active: true,
+        pointerId: pointerId !== undefined ? pointerId : null,
+        startX: x,
+        startY: y,
+        lastX: x,
+        lastY: y,
+        moved: false
+      };
+    }
+
+    function updateReaderGesture(x, y, pointerId) {
+      if (!swipeTracker.active) return;
+      if (swipeTracker.pointerId !== null && pointerId !== undefined && pointerId !== swipeTracker.pointerId) return;
+      swipeTracker.lastX = x;
+      swipeTracker.lastY = y;
+      if (Math.abs(x - swipeTracker.startX) > 10 || Math.abs(y - swipeTracker.startY) > 10) {
+        swipeTracker.moved = true;
+      }
+    }
+
+    function finishReaderGesture(x, y, pointerId, fallbackClientX, fallbackClientY) {
+      if (!swipeTracker.active) return;
+      if (swipeTracker.pointerId !== null && pointerId !== undefined && pointerId !== swipeTracker.pointerId) return;
+      const endX = typeof x === "number" ? x : swipeTracker.lastX;
+      const endY = typeof y === "number" ? y : swipeTracker.lastY;
+      const dx = endX - swipeTracker.startX;
+      const dy = endY - swipeTracker.startY;
+      const wasMoved = swipeTracker.moved;
+      swipeTracker.active = false;
+      swipeTracker.pointerId = null;
+
+      const absX = Math.abs(dx);
+      const absY = Math.abs(dy);
+      if (state.readerMode === "pages" && absX >= 44 && absX > absY * 1.15) {
+        const hasActiveSel = Boolean(getActiveReaderSelectionText());
+        if (!hasActiveSel) {
+          closeSelectionBar();
+          lastTranslatedReaderPhrase = "";
+          if (dx < 0) goNextPage();
+          else goPrevPage();
+          return;
+        }
+      }
+
+      clearTimeout(selectionSettleTimer);
+      selectionSettleTimer = setTimeout(() => {
+        const selected = getActiveReaderSelectionText();
+        if (selected) {
+          openTranslationForPhrase(selected);
+          return;
+        }
+        if (!wasMoved && typeof fallbackClientX === "number" && typeof fallbackClientY === "number") {
+          const word = extractWordAtPoint(fallbackClientX, fallbackClientY);
+          if (word) openTranslationForPhrase(word);
+        }
+      }, 50);
+    }
+
+    readerPageCard.addEventListener("touchstart", e => {
+      const t = e.touches && e.touches[0];
+      if (!t) return;
+      beginReaderGesture(t.clientX, t.clientY, t.identifier);
+    }, { passive: true });
+
+    readerPageCard.addEventListener("touchmove", e => {
+      const t = e.touches && e.touches[0];
+      if (!t) return;
+      updateReaderGesture(t.clientX, t.clientY, t.identifier);
+    }, { passive: true });
+
+    readerPageCard.addEventListener("touchend", e => {
+      const t = (e.changedTouches && e.changedTouches[0]) || (e.touches && e.touches[0]);
+      if (!t) {
+        finishReaderGesture(swipeTracker.lastX, swipeTracker.lastY, undefined, undefined, undefined);
+        return;
+      }
+      finishReaderGesture(t.clientX, t.clientY, t.identifier, t.clientX, t.clientY);
+    }, { passive: true });
+
+    readerPageCard.addEventListener("mousedown", e => {
+      if (e.button !== 0) return;
+      beginReaderGesture(e.clientX, e.clientY, "mouse");
+    });
+
+    readerPageCard.addEventListener("mousemove", e => {
+      if (!swipeTracker.active || swipeTracker.pointerId !== "mouse") return;
+      updateReaderGesture(e.clientX, e.clientY, "mouse");
+    });
+
+    readerPageCard.addEventListener("mouseup", e => {
+      if (e.button !== 0) return;
+      finishReaderGesture(e.clientX, e.clientY, "mouse", e.clientX, e.clientY);
+    });
+
+    document.getElementById("sel-close-btn").onclick = () => {
+      lastTranslatedReaderPhrase = "";
+      closeSelectionBar();
+    };
+    document.getElementById("sel-to-hist-btn").onclick = () => {
+      if (!selPayload.text) return;
+      addHistoryItem(selPayload.text, selPayload.tr || selPayload.text);
+      toast("In Verlauf gespeichert");
+      closeSelectionBar();
+    };
+    document.getElementById("sel-to-rev-btn").onclick = () => {
+      if (!selPayload.text) return;
+      const trVal = selPayload.tr || selPayload.text;
+      if (selPayload.fromLang === "de" && selPayload.toLang === "es") {
+        addPairToReview(trVal, selPayload.text, "Aus dem Buch");
+      } else {
+        addPairToReview(selPayload.text, trVal, "Aus dem Buch");
+      }
+      closeSelectionBar();
+    };
+
+    document.getElementById("bottom-island").addEventListener("click", e => {
+      closeSelectionBar();
+      const b = e.target.closest(".island-tab");
+      if (b) switchTab(b.getAttribute("data-tab"));
+    });
+
+    window.addEventListener("scroll", () => {
+      if (state.activeTab === "Bibliothek" && currentBook() && state.readerMode === "feed") {
+        syncFeedProgressFromScroll(currentBook());
+      }
+    }, { passive: true });
+
+    window.addEventListener("resize", () => {
+      if (state.activeTab === "Bibliothek" && currentBook() && state.readerMode === "pages") renderReader();
+    });
+
+    if (window.speechSynthesis && typeof window.speechSynthesis.addEventListener === "function") {
+      window.speechSynthesis.addEventListener("voiceschanged", loadVoices);
+    }
+
+    loadAll();
+    applyTheme();
+    renderRecentTranslations();
+    switchTab(state.startTab || "Bibliothek");
+  })();
+  </script>
+</body>
+</html>
